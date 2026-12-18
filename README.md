@@ -4,7 +4,7 @@ A place to write a text update for Instagram at [frame.jao.life](https://frame.j
 
 ## What this is
 
-Five files: `index.html`, `frame.css`, `frame.js`, `sw.js` and `manifest.webmanifest`. The styles live in `frame.css`, so the page loads no shared stylesheet. The script draws the update on a canvas in the browser and makes the PNG files there; nothing is uploaded and there is no server. It has no build step, no npm, no cookies, no tracking and no API keys. The only requests to another site are for the tab icon and the app icons, and a strict content security policy allows those, the page's own files, images from `media.jao.life` and data URLs only. Footer links go to `jao.life` and the privacy policy at `privacy.jao.life`. The tab icon, app icons and share card are in the `media` repo, served at `media.jao.life`, at `frame/favicon.svg`, `frame/icon-192.png`, `frame/icon-512.png`, `frame/apple-touch-icon.png` and `frame/og.png`. The SVG tab icon follows the light or dark setting of the device; the app icons stay black on white. A web manifest lets a visitor add the tool to a phone home screen and open it full screen, with a preview of the page in the install prompt. A service worker keeps the page files in the browser, so the tool opens and works with no network.
+Four files: `index.html`, `frame.js`, `sw.js` and `manifest.webmanifest`. Its styles come from the shared stylesheet at [css.jao.life/kernel.css](https://css.jao.life/kernel.css), like the other sites; the Frame styles live in the `css` repo under `.page-frame`. The script draws the update on a canvas in the browser and makes the PNG files there; nothing is uploaded and there is no server. It has no build step, no npm, no cookies, no tracking and no API keys. The only requests to another site are for that stylesheet, the tab icon and the app icons, and a strict content security policy allows those, images from `media.jao.life` and data URLs, and the page's own script, worker and manifest only. Footer links go to `jao.life` and the privacy policy at `privacy.jao.life`. The tab icon, app icons and share card are in the `media` repo, served at `media.jao.life`, at `frame/favicon.svg`, `frame/icon-192.png`, `frame/icon-512.png`, `frame/apple-touch-icon.png` and `frame/og.png`. The SVG tab icon follows the light or dark setting of the device; the app icons stay black on white. A web manifest lets a visitor add the tool to a phone home screen and open it full screen, with a preview of the page in the install prompt. A service worker keeps the page, its script and that stylesheet in the browser, so the tool opens and works with no network.
 
 ## How it works
 
@@ -19,9 +19,8 @@ This is `frame/og.png` in the `media` repo, 1200 × 630. It is the image that ot
 ## Files
 
 - `index.html` — the page.
-- `frame.css` — the page styles.
 - `frame.js` — draws the update on the canvas, fits the text, saves the draft and makes the PNG files.
-- `sw.js` — keeps the page files for offline use. The cache is named `frame-v1`; change that name when the page changes in a way the old copy must not keep.
+- `sw.js` — keeps the page, its script and the shared stylesheet for offline use. The cache is named `frame-v2`; change that name when the page changes in a way the old copy must not keep.
 - `manifest.webmanifest` — the name, colours, app icons and screenshots used when the page is added to a home screen.
 - `CNAME` — the subdomain name for GitHub Pages.
 
