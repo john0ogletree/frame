@@ -1,0 +1,28 @@
+# frame.jao.life
+
+A place to write a text update for Instagram at [frame.jao.life](https://frame.jao.life). The update sits in the 4:5 safe zone of a 9:16 story frame.
+
+## What this is
+
+Five files: `index.html`, `frame.css`, `frame.js`, `sw.js` and `manifest.webmanifest`. The styles live in `frame.css`, so the page loads no shared stylesheet. The script draws the update on a canvas in the browser and makes the PNG files there; nothing is uploaded and there is no server. It has no build step, no npm, no cookies, no tracking and no API keys. The only requests to another site are for the tab icon and the app icons, and a strict content security policy allows those, the page's own files, images from `media.jao.life` and data URLs only. Footer links go to `jao.life` and the privacy policy at `privacy.jao.life`. The tab icon, app icons and share card are in the `media` repo, served at `media.jao.life`, at `frame/favicon.svg`, `frame/icon-192.png`, `frame/icon-512.png`, `frame/apple-touch-icon.png` and `frame/og.png`. The SVG tab icon follows the light or dark setting of the device; the app icons stay black on white. A web manifest lets a visitor add the tool to a phone home screen and open it full screen, with a preview of the page in the install prompt. A service worker keeps the page files in the browser, so the tool opens and works with no network.
+
+## How it works
+
+The story canvas is 1080 × 1920 (9:16). The 4:5 feed safe zone is 1080 × 1350, centered, so the top and bottom 285 px show only in a story. Text stays inside the safe zone, with 88 px side padding and 92 px top and bottom padding, and its size fits the zone from 34 px to 150 px. The guide on screen dims the top and bottom areas; the exported files have no guide. There are five themes, three system fonts, bold or regular weight, left or center align and an optional footer of up to 60 characters. The update takes up to 500 characters. The 9:16 PNG is the full canvas; the 4:5 PNG is the crop from y=285 to y=1635. The draft stays in this browser only, in `localStorage`.
+
+## Share card
+
+<img src="https://media.jao.life/frame/og.png" width="520" alt="The share card for the page">
+
+This is `frame/og.png` in the `media` repo, 1200 × 630. It is the image that other sites show when a link to frame.jao.life is shared.
+
+## Files
+
+- `index.html` — the page.
+- `frame.css` — the page styles.
+- `frame.js` — draws the update on the canvas, fits the text, saves the draft and makes the PNG files.
+- `sw.js` — keeps the page files for offline use. The cache is named `frame-v1`; change that name when the page changes in a way the old copy must not keep.
+- `manifest.webmanifest` — the name, colours, app icons and screenshots used when the page is added to a home screen.
+- `CNAME` — the subdomain name for GitHub Pages.
+
+The sites have no build step and no npm.

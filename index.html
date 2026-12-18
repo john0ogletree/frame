@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data: https://media.jao.life; worker-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0b0d0c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3f6f0" media="(prefers-color-scheme: light)">
+  <meta name="description" content="Write a text update that stays inside the 4:5 feed safe zone of a 9:16 story frame. Download both sizes as PNG. No cookies, no tracking.">
+  <title>Frame — text updates for Instagram</title>
+  <link rel="canonical" href="https://frame.jao.life/">
+  <!-- A link shared to Bluesky, X or a chat now shows a card with a picture -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="frame.jao.life">
+  <meta property="og:title" content="Frame — text updates for Instagram">
+  <meta property="og:description" content="Write a text update that stays inside the 4:5 feed safe zone of a 9:16 story frame. Download both sizes as PNG. No cookies, no tracking.">
+  <meta property="og:url" content="https://frame.jao.life/">
+  <meta property="og:image" content="https://media.jao.life/frame/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Frame — text updates that stay in the 4:5 safe zone of a 9:16 story">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Frame — text updates for Instagram">
+  <meta name="twitter:description" content="Write a text update that stays inside the 4:5 feed safe zone of a 9:16 story frame. Download both sizes as PNG. No cookies, no tracking.">
+  <meta name="twitter:image" content="https://media.jao.life/frame/og.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="https://media.jao.life/frame/apple-touch-icon.png">
+  <link rel="icon" href="https://media.jao.life/frame/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="https://media.jao.life/frame/favicon.svg" sizes="any">
+  <link rel="stylesheet" href="./frame.css">
+</head>
+<body>
+  <main class="frame-app">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <rect x="7" y="2" width="10" height="20" rx="2.5"></rect>
+          <path d="M7 5h10M7 19h10"></path>
+        </svg>
+        <h1>Frame</h1>
+      </div>
+      <span class="badge">4:5 in 9:16</span>
+    </header>
+
+    <p class="lede">Write a text update. It stays inside the 4:5 feed area of a 9:16 story frame.</p>
+
+    <div class="workspace">
+      <section class="preview" aria-label="Preview">
+        <div class="stage" id="stage">
+          <canvas id="preview" width="1080" height="1920" role="img" aria-label="Preview of the update in a 9:16 story frame. The text stays inside the central 4:5 safe zone."></canvas>
+          <div class="guide" id="guide" aria-hidden="true">
+            <span class="trim trim-top"></span>
+            <span class="trim trim-bottom"></span>
+            <span class="safe-outline"></span>
+            <span class="guide-tag">4:5 safe zone</span>
+          </div>
+        </div>
+        <p class="preview-note">Text stays inside the bright 4:5 box. The dimmed top and bottom appear only in the 9:16 story.</p>
+      </section>
+
+      <section class="editor" aria-label="Update editor">
+        <div class="field">
+          <div class="field-head">
+            <label for="updateText">Your update</label>
+            <span class="count" id="count">0 / 500</span>
+          </div>
+          <textarea id="updateText" maxlength="500" rows="5" placeholder="Write a short update…" aria-describedby="updateHint"></textarea>
+          <p class="hint" id="updateHint">Text grows to fit the safe zone. Line breaks are kept.</p>
+        </div>
+
+        <div class="field">
+          <label for="footerText">Footer <span class="optional">optional</span></label>
+          <input id="footerText" type="text" maxlength="60" placeholder="@yourhandle or a date" autocomplete="off">
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <span class="control-label" id="themeLabel">Theme</span>
+            <span class="control-note" id="themeName">Night</span>
+          </div>
+          <div class="themes" role="group" aria-labelledby="themeLabel" id="themes">
+            <button type="button" class="swatch" data-set="theme" data-value="night" aria-label="Night theme" aria-pressed="true"><span aria-hidden="true">Aa</span></button>
+            <button type="button" class="swatch" data-set="theme" data-value="paper" aria-label="Paper theme" aria-pressed="false"><span aria-hidden="true">Aa</span></button>
+            <button type="button" class="swatch" data-set="theme" data-value="moss" aria-label="Moss theme" aria-pressed="false"><span aria-hidden="true">Aa</span></button>
+            <button type="button" class="swatch" data-set="theme" data-value="sun" aria-label="Sun theme" aria-pressed="false"><span aria-hidden="true">Aa</span></button>
+            <button type="button" class="swatch" data-set="theme" data-value="plum" aria-label="Plum theme" aria-pressed="false"><span aria-hidden="true">Aa</span></button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control">
+            <span class="control-label" id="fontLabel">Font</span>
+            <div class="segmented" role="group" aria-labelledby="fontLabel" id="fonts">
+              <button type="button" class="seg" data-set="font" data-value="sans" aria-pressed="true">Sans</button>
+              <button type="button" class="seg" data-set="font" data-value="serif" aria-pressed="false">Serif</button>
+              <button type="button" class="seg" data-set="font" data-value="mono" aria-pressed="false">Mono</button>
+            </div>
+          </div>
+          <div class="control">
+            <span class="control-label" id="weightLabel">Weight</span>
+            <div class="segmented" role="group" aria-labelledby="weightLabel" id="weights">
+              <button type="button" class="seg" data-set="bold" data-value="true" aria-pressed="true">Bold</button>
+              <button type="button" class="seg" data-set="bold" data-value="false" aria-pressed="false">Regular</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control">
+            <span class="control-label" id="alignLabel">Align</span>
+            <div class="segmented" role="group" aria-labelledby="alignLabel" id="aligns">
+              <button type="button" class="seg" data-set="align" data-value="left" aria-pressed="false">Left</button>
+              <button type="button" class="seg" data-set="align" data-value="center" aria-pressed="true">Center</button>
+            </div>
+          </div>
+          <label class="check" for="guideToggle">
+            <input type="checkbox" id="guideToggle" checked>
+            <span>Show 4:5 guide</span>
+          </label>
+        </div>
+
+        <div class="downloads" aria-label="Download">
+          <button type="button" class="download primary" id="downloadStory" disabled>
+            <span class="download-title">Download 9:16 PNG</span>
+            <span class="download-sub">1080 × 1920 · Story frame</span>
+          </button>
+          <button type="button" class="download" id="downloadFeed" disabled>
+            <span class="download-title">Download 4:5 PNG</span>
+            <span class="download-sub">1080 × 1350 · Feed crop</span>
+          </button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <p class="privacy-note">No cookies, no tracking. Your draft stays in this browser.</p>
+      </section>
+    </div>
+
+    <footer class="privacy-foot"><a href="https://jao.life/">jao.life</a> · <a href="https://privacy.jao.life/">Privacy policy</a></footer>
+  </main>
+  <script src="./frame.js" defer></script>
+</body>
+</html>

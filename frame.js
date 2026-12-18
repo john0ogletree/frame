@@ -1,0 +1,304 @@
+// Frame — write a text update and keep it inside the 4:5 feed safe zone
+// of a 9:16 story frame. Draws on a canvas in this browser and downloads PNGs.
+// No network, no cookies, no tracking. The draft stays in this browser only.
+(() => {
+  "use strict";
+
+  const STORY_W = 1080;
+  const STORY_H = 1920;
+  const SAFE_H = (STORY_W * 5) / 4;
+  const SAFE_TOP = (STORY_H - SAFE_H) / 2;
+  const SAFE_BOTTOM = SAFE_TOP + SAFE_H;
+  const PAD_X = 88;
+  const PAD_Y = 92;
+  const MAX_LEN = 500;
+  const FOOTER_MAX = 60;
+  const STORAGE_KEY = "frame-draft-v1";
+  const LINE_HEIGHT = 1.16;
+  const MIN_SIZE = 34;
+  const MAX_SIZE = 150;
+
+  const THEMES = {
+    night: { name: "Night", bg: "#0b0d0c", ink: "#f0f3ee", accent: "#a4c639" },
+    paper: { name: "Paper", bg: "#f3f6f0", ink: "#141a16", accent: "#2c6b4f" },
+    moss: { name: "Moss", bg: "#2c6b4f", ink: "#f7faf3", accent: "#cfe98a" },
+    sun: { name: "Sun", bg: "#f7d774", ink: "#1f1600", accent: "#7a2a09" },
+    plum: { name: "Plum", bg: "#2a1d3d", ink: "#f6f0ff", accent: "#f2ab6d" }
+  };
+
+  const FONTS = {
+    sans: 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    serif: 'Georgia, "Times New Roman", Times, serif',
+    mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+  };
+
+  // These fields are the draft. The guide setting is not kept.
+  const state = {
+    text: "",
+    footer: "",
+    theme: "night",
+    font: "sans",
+    bold: true,
+    align: "center"
+  };
+  let showGuide = true;
+
+  const canvas = document.getElementById("preview");
+  const ctx = canvas.getContext("2d");
+  const editorEl = document.querySelector(".editor");
+  const updateText = document.getElementById("updateText");
+  const footerInput = document.getElementById("footerText");
+  const countEl = document.getElementById("count");
+  const themeName = document.getElementById("themeName");
+  const guideToggle = document.getElementById("guideToggle");
+  const guideEl = document.getElementById("guide");
+  const storyBtn = document.getElementById("downloadStory");
+  const feedBtn = document.getElementById("downloadFeed");
+  const statusEl = document.getElementById("status");
+
+  // Restore a local draft when it is valid.
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      if (typeof saved.text === "string") state.text = saved.text.slice(0, MAX_LEN);
+      if (typeof saved.footer === "string") state.footer = saved.footer.slice(0, FOOTER_MAX);
+      if (THEMES[saved.theme]) state.theme = saved.theme;
+      if (FONTS[saved.font]) state.font = saved.font;
+      if (typeof saved.bold === "boolean") state.bold = saved.bold;
+      if (saved.align === "left" || saved.align === "center") state.align = saved.align;
+    }
+  } catch (err) {
+    // Storage can be off. The tool still works without it.
+  }
+
+  function saveDraft() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      // Storage can be off. The tool still works without it.
+    }
+  }
+
+  function fontString(weight, size, stack) {
+    return weight + " " + size + "px " + stack;
+  }
+
+  // Split text into lines that fit maxWidth. Keep line breaks and split a
+  // single word when it is wider than the full line.
+  function wrapText(g, text, maxWidth) {
+    const lines = [];
+    const paragraphs = text.replace(/\r\n?/g, "\n").split("\n");
+    for (const raw of paragraphs) {
+      const para = raw.trim();
+      if (!para) {
+        lines.push("");
+        continue;
+      }
+      let line = "";
+      for (const word of para.split(/\s+/)) {
+        const test = line ? line + " " + word : word;
+        if (g.measureText(test).width <= maxWidth) {
+          line = test;
+          continue;
+        }
+        if (line) {
+          lines.push(line);
+          line = "";
+        }
+        if (g.measureText(word).width > maxWidth) {
+          let chunk = "";
+          for (const ch of Array.from(word)) {
+            const next = chunk + ch;
+            if (chunk && g.measureText(next).width > maxWidth) {
+              lines.push(chunk);
+              chunk = ch;
+            } else {
+              chunk = next;
+            }
+          }
+          line = chunk;
+        } else {
+          line = word;
+        }
+      }
+      lines.push(line);
+    }
+    while (lines.length && lines[0] === "") lines.shift();
+    while (lines.length && lines[lines.length - 1] === "") lines.pop();
+    return lines.length ? lines : [""];
+  }
+
+  // Pick the largest font size where the text fits the box. At MAX_LEN chars
+  // and MIN_SIZE px the text always fits.
+  function fitText(g, text, stack, weight, maxWidth, maxHeight) {
+    function layout(size) {
+      g.font = fontString(weight, size, stack);
+      const lines = wrapText(g, text, maxWidth);
+      const lineHeight = size * LINE_HEIGHT;
+      return { size, lines, lineHeight, height: lines.length * lineHeight };
+    }
+
+    let low = MIN_SIZE;
+    let high = MAX_SIZE;
+    let best = null;
+    while (low <= high) {
+      const mid = Math.floor((low + high) / 2);
+      const attempt = layout(mid);
+      if (attempt.height <= maxHeight) {
+        best = attempt;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+    return best || layout(MIN_SIZE);
+  }
+
+  function drawFooter(g, text, theme, stack) {
+    const maxWidth = STORY_W - PAD_X * 2;
+    let size = 38;
+    g.font = fontString(700, size, stack);
+    while (size > 22 && g.measureText(text).width > maxWidth) {
+      size -= 2;
+      g.font = fontString(700, size, stack);
+    }
+    g.fillStyle = theme.accent;
+    g.textAlign = state.align === "center" ? "center" : "left";
+    g.textBaseline = "middle";
+    const x = state.align === "center" ? STORY_W / 2 : PAD_X;
+    const y = SAFE_BOTTOM - PAD_Y - 22;
+    // maxWidth keeps the line inside the padding on any device font.
+    g.fillText(text, x, y, maxWidth);
+  }
+
+  function drawScene(g) {
+    const theme = THEMES[state.theme];
+    const stack = FONTS[state.font];
+    const text = state.text.replace(/\r\n?/g, "\n");
+    const footer = state.footer.replace(/\s+/g, " ").trim();
+    const hasText = text.trim().length > 0;
+
+    g.save();
+    g.fillStyle = theme.bg;
+    g.fillRect(0, 0, STORY_W, STORY_H);
+
+    const footerSpace = footer ? 92 : 0;
+    const areaTop = SAFE_TOP + PAD_Y;
+    const areaBottom = SAFE_BOTTOM - PAD_Y - footerSpace;
+
+    if (hasText) {
+      const weight = state.bold ? 800 : 400;
+      const fit = fitText(g, text, stack, weight, STORY_W - PAD_X * 2, areaBottom - areaTop);
+      g.fillStyle = theme.ink;
+      g.textAlign = state.align === "center" ? "center" : "left";
+      g.textBaseline = "middle";
+      g.font = fontString(weight, fit.size, stack);
+      const blockHeight = fit.lines.length * fit.lineHeight;
+      const firstCenter = (areaTop + areaBottom) / 2 - blockHeight / 2 + fit.lineHeight / 2;
+      const x = state.align === "center" ? STORY_W / 2 : PAD_X;
+      for (let i = 0; i < fit.lines.length; i += 1) {
+        if (fit.lines[i]) g.fillText(fit.lines[i], x, firstCenter + i * fit.lineHeight);
+      }
+    } else {
+      g.fillStyle = theme.ink;
+      g.globalAlpha = 0.46;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const middle = (areaTop + areaBottom) / 2;
+      g.font = fontString(700, 62, FONTS.sans);
+      g.fillText("Write an update", STORY_W / 2, middle - 44);
+      g.font = fontString(500, 40, FONTS.sans);
+      g.fillText("to see it in the 4:5 zone.", STORY_W / 2, middle + 30);
+      g.globalAlpha = 1;
+    }
+
+    if (footer) drawFooter(g, footer, theme, stack);
+    g.restore();
+  }
+
+  function syncControls() {
+    for (const btn of editorEl.querySelectorAll("button[data-set]")) {
+      btn.setAttribute("aria-pressed", String(String(state[btn.dataset.set]) === btn.dataset.value));
+    }
+    themeName.textContent = THEMES[state.theme].name;
+    guideToggle.checked = showGuide;
+    guideEl.hidden = !showGuide;
+
+    const hasText = state.text.trim().length > 0;
+    storyBtn.disabled = !hasText;
+    feedBtn.disabled = !hasText;
+    countEl.textContent = state.text.length + " / " + MAX_LEN;
+  }
+
+  function refresh() {
+    drawScene(ctx);
+    syncControls();
+    saveDraft();
+    statusEl.textContent = "";
+  }
+
+  function fileStamp() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
+  }
+
+  function download(kind) {
+    if (!state.text.trim()) return;
+    // The preview canvas is the 9:16 export. The 4:5 export is its crop.
+    let source = canvas;
+    if (kind === "feed") {
+      source = document.createElement("canvas");
+      source.width = STORY_W;
+      source.height = SAFE_H;
+      source.getContext("2d").drawImage(canvas, 0, SAFE_TOP, STORY_W, SAFE_H, 0, 0, STORY_W, SAFE_H);
+    }
+    const name = "frame-" + (kind === "story" ? "9x16" : "4x5") + "-" + fileStamp() + ".png";
+    // A data URL keeps the download inside the click, so browsers do not
+    // treat it as a pop-up.
+    const link = document.createElement("a");
+    link.href = source.toDataURL("image/png");
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    statusEl.textContent = "Downloaded " + name + ".";
+  }
+
+  updateText.addEventListener("input", () => {
+    state.text = updateText.value.slice(0, MAX_LEN);
+    refresh();
+  });
+
+  footerInput.addEventListener("input", () => {
+    state.footer = footerInput.value.slice(0, FOOTER_MAX);
+    refresh();
+  });
+
+  editorEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("button[data-set]");
+    if (!btn) return;
+    const value = btn.dataset.value;
+    state[btn.dataset.set] = value === "true" ? true : value === "false" ? false : value;
+    refresh();
+  });
+
+  guideToggle.addEventListener("change", () => {
+    showGuide = guideToggle.checked;
+    syncControls();
+  });
+
+  storyBtn.addEventListener("click", () => download("story"));
+  feedBtn.addEventListener("click", () => download("feed"));
+
+  updateText.value = state.text;
+  footerInput.value = state.footer;
+  drawScene(ctx);
+  syncControls();
+
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+})();
