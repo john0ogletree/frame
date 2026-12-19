@@ -12,6 +12,7 @@
   const PAD_X = 88;
   const PAD_Y = 92;
   const FOOTER_MAX = 60;
+  const HANDLE_MAX = 40;
   const STORAGE_KEY = "frame-draft-v1";
   const LINE_HEIGHT = 1.16;
   const MIN_SIZE = 1;
@@ -59,6 +60,8 @@
     text: "",
     footer: "",
     platforms: [],
+    useHandles: false,
+    handles: {},
     theme: "night",
     font: "sans",
     bold: true,
@@ -84,6 +87,9 @@
   const statusEl = document.getElementById("status");
   const platformName = document.getElementById("platformName");
   const platformsEl = document.getElementById("platforms");
+  const handleToggle = document.getElementById("handlesToggle");
+  const handleFields = document.getElementById("handleFields");
+  const handleInputs = {};
 
   // Each platform button holds the vector path that the canvas draws.
   const ICONS = {};
@@ -102,11 +108,43 @@
       if (FONTS[saved.font]) state.font = saved.font;
       if (Array.isArray(saved.platforms)) state.platforms = PLATFORM_ORDER.filter((key) => saved.platforms.includes(key));
       else if (typeof saved.platform === "string" && PLATFORM_ORDER.includes(saved.platform)) state.platforms = [saved.platform];
+      if (typeof saved.useHandles === "boolean") state.useHandles = saved.useHandles;
+      if (saved.handles && typeof saved.handles === "object") {
+        for (const key of PLATFORM_ORDER) {
+          if (typeof saved.handles[key] === "string") state.handles[key] = saved.handles[key].slice(0, HANDLE_MAX);
+        }
+      }
       if (typeof saved.bold === "boolean") state.bold = saved.bold;
       if (saved.align === "left" || saved.align === "center") state.align = saved.align;
     }
   } catch (err) {
     // Storage can be off. The tool still works without it.
+  }
+
+  // One optional username field for each platform. It shows for the selected
+  // icons when the Different username box is on.
+  for (const key of PLATFORM_ORDER) {
+    const field = document.createElement("div");
+    field.className = "field";
+    field.hidden = true;
+    const label = document.createElement("label");
+    label.htmlFor = "handle-" + key;
+    label.textContent = PLATFORMS[key] + " username";
+    const input = document.createElement("input");
+    input.id = "handle-" + key;
+    input.type = "text";
+    input.maxLength = HANDLE_MAX;
+    input.placeholder = "Same as footer";
+    input.autocomplete = "off";
+    input.value = state.handles[key] || "";
+    input.setAttribute("aria-describedby", "handlesHint");
+    input.addEventListener("input", () => {
+      state.handles[key] = input.value.slice(0, HANDLE_MAX);
+      refresh();
+    });
+    field.append(label, input);
+    handleFields.append(field);
+    handleInputs[key] = { field, input };
   }
 
   function saveDraft() {
@@ -213,44 +251,114 @@
     return PLATFORM_ORDER.filter((key) => state.platforms.includes(key) && ICONS[key]);
   }
 
-  function drawFooter(g, text, theme, stack) {
+  // Footer groups. Icons without their own username share the footer text;
+  // each icon with its own username becomes its own icon and username pair.
+  function footerGroups() {
+    const text = state.footer.replace(/\s+/g, " ").trim();
+    const shared = [];
+    const own = [];
+    for (const key of activePlatforms()) {
+      const name = state.useHandles ? (state.handles[key] || "").replace(/\s+/g, " ").trim().slice(0, HANDLE_MAX) : "";
+      if (name) own.push({ icons: [key], text: name });
+      else shared.push(key);
+    }
+    const groups = [];
+    if (shared.length || text) groups.push({ icons: shared, text: text });
+    return groups.concat(own);
+  }
+
+  function measureFooterGroup(g, group, size, stack) {
+    g.font = fontString(700, size, stack);
+    const count = group.icons.length;
+    const iconSize = count ? Math.round(size * 0.9) : 0;
+    const iconGap = count > 1 ? Math.round(size * 0.22) : 0;
+    const iconTotal = count ? count * iconSize + (count - 1) * iconGap : 0;
+    const textGap = count && group.text ? Math.round(size * 0.3) : 0;
+    const textWidth = group.text ? g.measureText(group.text).width : 0;
+    const total = iconTotal + textGap + textWidth;
+    return { icons: group.icons, text: group.text, iconSize, iconGap, iconTotal, textGap, textWidth, total };
+  }
+
+  // Keep the text inside the space left after its icons, so one wide group
+  // stays inside the side padding even with many icons and a long footer.
+  function packFooterGroups(g, groups, size, stack, maxWidth, gap) {
+    const lines = [];
+    let line = null;
+    let clean = true;
+    for (const group of groups) {
+      const m = measureFooterGroup(g, group, size, stack);
+      m.textLimit = Math.max(0, maxWidth - m.iconTotal - m.textGap);
+      m.drawnWidth = m.iconTotal + (m.text ? m.textGap + Math.min(m.textWidth, m.textLimit) : 0);
+      if (m.text && m.textWidth > m.textLimit) clean = false;
+      if (!line) {
+        line = { items: [m], width: m.drawnWidth };
+      } else if (line.width + gap + m.drawnWidth <= maxWidth) {
+        line.items.push(m);
+        line.width += gap + m.drawnWidth;
+      } else {
+        lines.push(line);
+        line = { items: [m], width: m.drawnWidth };
+      }
+    }
+    if (line) lines.push(line);
+    return { lines: lines, clean: clean };
+  }
+
+  function layoutFooter(g, groups, stack) {
     const maxWidth = STORY_W - PAD_X * 2;
-    const icons = activePlatforms();
-    let size = 38;
-    function measure(s) {
-      g.font = fontString(700, s, stack);
-      const iconSize = icons.length ? Math.round(s * 0.9) : 0;
-      const iconGap = icons.length > 1 ? Math.round(s * 0.22) : 0;
-      const iconTotal = icons.length ? icons.length * iconSize + (icons.length - 1) * iconGap : 0;
-      const textGap = icons.length && text ? Math.round(s * 0.3) : 0;
-      const textWidth = text ? g.measureText(text).width : 0;
-      return { iconSize, iconGap, iconTotal, textGap, textWidth, total: iconTotal + textGap + textWidth };
+    if (groups.length === 1) {
+      let size = 38;
+      let m = measureFooterGroup(g, groups[0], size, stack);
+      while (size > 22 && m.total > maxWidth) {
+        size -= 2;
+        m = measureFooterGroup(g, groups[0], size, stack);
+      }
+      const lines = packFooterGroups(g, groups, size, stack, maxWidth, 0).lines;
+      return { size: size, gap: 0, lineStep: 0, lines: lines };
     }
-    let m = measure(size);
-    while (size > 22 && m.total > maxWidth) {
-      size -= 2;
-      m = measure(size);
+    // Pick the layout with the fewest lines at the largest size that does not
+    // squeeze any username. If a group is too wide at every size, as with
+    // many icons and a long footer, use 22 px and squeeze its text.
+    let best = null;
+    let fallback = null;
+    for (let size = 38; size >= 22; size -= 2) {
+      const gap = Math.round(size * 0.8);
+      const packed = packFooterGroups(g, groups, size, stack, maxWidth, gap);
+      if (packed.clean && (!best || packed.lines.length < best.lines.length)) {
+        best = { size: size, gap: gap, lines: packed.lines };
+      }
+      if (size === 22) fallback = { size: 22, gap: gap, lines: packed.lines };
     }
-    // The text is squeezed to the space left after the icons, so use that
-    // width to place the row. With many icons and a long footer, the row
-    // then stays inside the side padding.
-    const textLimit = Math.max(0, maxWidth - m.iconTotal - m.textGap);
-    const drawnWidth = m.iconTotal + (text ? m.textGap + Math.min(m.textWidth, textLimit) : 0);
-    const startX = state.align === "center" ? (STORY_W - drawnWidth) / 2 : PAD_X;
-    const y = SAFE_BOTTOM - PAD_Y - 22;
+    const chosen = best || fallback;
+    chosen.lineStep = Math.round(chosen.size * 1.3);
+    return chosen;
+  }
+
+  function drawFooter(g, layout, theme, stack) {
+    const count = layout.lines.length;
+    const baseY = SAFE_BOTTOM - PAD_Y - 22;
     g.fillStyle = theme.accent;
     g.textBaseline = "middle";
-    let x = startX;
-    for (let i = 0; i < icons.length; i += 1) {
-      drawIcon(g, icons[i], x, y, m.iconSize);
-      x += m.iconSize;
-      if (i < icons.length - 1) x += m.iconGap;
-    }
-    if (icons.length && text) x += m.textGap;
-    if (text) {
+    g.font = fontString(700, layout.size, stack);
+    for (let i = 0; i < count; i += 1) {
+      const line = layout.lines[i];
+      const y = baseY - (count - 1 - i) * layout.lineStep;
+      let x = state.align === "center" ? (STORY_W - line.width) / 2 : PAD_X;
       g.textAlign = "left";
-      // maxWidth keeps the line inside the padding on any device font.
-      g.fillText(text, x, y, textLimit);
+      for (const item of line.items) {
+        let ix = x;
+        for (let k = 0; k < item.icons.length; k += 1) {
+          drawIcon(g, item.icons[k], ix, y, item.iconSize);
+          ix += item.iconSize;
+          if (k < item.icons.length - 1) ix += item.iconGap;
+        }
+        if (item.text) {
+          if (item.icons.length) ix += item.textGap;
+          // maxWidth keeps the text inside the padding on any device font.
+          g.fillText(item.text, ix, y, item.textLimit);
+        }
+        x += item.drawnWidth + layout.gap;
+      }
     }
   }
 
@@ -258,15 +366,16 @@
     const theme = THEMES[state.theme];
     const stack = FONTS[state.font];
     const text = state.text.replace(/\r\n?/g, "\n");
-    const footer = state.footer.replace(/\s+/g, " ").trim();
-    const hasFooter = Boolean(footer || activePlatforms().length);
+    const groups = footerGroups();
+    const hasFooter = groups.length > 0;
     const hasText = text.trim().length > 0;
 
     g.save();
     g.fillStyle = theme.bg;
     g.fillRect(0, 0, STORY_W, STORY_H);
 
-    const footerSpace = hasFooter ? 92 : 0;
+    const footerLayout = hasFooter ? layoutFooter(g, groups, stack) : null;
+    const footerSpace = hasFooter ? 92 + (footerLayout.lines.length - 1) * footerLayout.lineStep : 0;
     const areaTop = SAFE_TOP + PAD_Y;
     const areaBottom = SAFE_BOTTOM - PAD_Y - footerSpace;
 
@@ -298,7 +407,7 @@
       g.globalAlpha = 1;
     }
 
-    if (hasFooter) drawFooter(g, footer, theme, stack);
+    if (hasFooter) drawFooter(g, footerLayout, theme, stack);
     g.restore();
   }
 
@@ -318,6 +427,14 @@
       : state.platforms.length + " icons";
     guideToggle.checked = showGuide;
     guideEl.hidden = !showGuide;
+
+    const selected = activePlatforms();
+    handleToggle.checked = state.useHandles;
+    const showHandles = state.useHandles && selected.length > 0;
+    handleFields.hidden = !showHandles;
+    for (const key of PLATFORM_ORDER) {
+      handleInputs[key].field.hidden = !(showHandles && selected.includes(key));
+    }
 
     const hasText = state.text.trim().length > 0;
     storyBtn.disabled = !hasText;
@@ -384,6 +501,11 @@
       return;
     }
     state[btn.dataset.set] = value === "true" ? true : value === "false" ? false : value;
+    refresh();
+  });
+
+  handleToggle.addEventListener("change", () => {
+    state.useHandles = handleToggle.checked;
     refresh();
   });
 

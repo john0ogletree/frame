@@ -4,6 +4,13 @@ Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-19
 
+### 17:07 UTC
+
+- Add per-icon usernames: tick Different username for an icon to show a username field for each selected icon. An empty field uses the footer text, and a username can be up to 40 characters.
+- Draw each icon that has its own username as an icon and username pair after the icons that share the footer. The footer wraps to more lines when it does not fit on one line, and the update text gets less room.
+- Keep the usernames and the box in the draft. Older drafts keep working.
+- Bump the page cache to `frame-v11`.
+
 ### 16:44 UTC
 
 - Add YouTube, Snapchat, LinkedIn and Website icons to the footer. The footer now has 12 platform icons to pick from, and it can show all of them at once.
