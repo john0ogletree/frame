@@ -55,7 +55,7 @@
   // Keep the order of the earlier icons so saved drafts draw the same way.
   const PLATFORM_ORDER = ["instagram", "tiktok", "x", "threads", "facebook", "bluesky", "github", "twitch", "youtube", "snapchat", "linkedin", "website"];
 
-  // These fields are the draft. The guide setting is not kept.
+  // These fields are the draft. The guide setting and the update text are not kept.
   const state = {
     text: "",
     footer: "",
@@ -99,11 +99,11 @@
     if (path) ICONS[btn.dataset.value] = new Path2D(path.getAttribute("d"));
   }
 
-  // Restore a local draft when it is valid.
+  // Restore a local draft when it is valid. The update text is left empty;
+  // the settings, footer and icons stay as the visitor left them.
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (saved && typeof saved === "object") {
-      if (typeof saved.text === "string") state.text = saved.text;
       if (typeof saved.footer === "string") state.footer = saved.footer.slice(0, FOOTER_MAX);
       if (THEMES[saved.theme]) state.theme = saved.theme;
       if (FONTS[saved.font]) state.font = saved.font;
@@ -117,6 +117,8 @@
       }
       if (typeof saved.bold === "boolean") state.bold = saved.bold;
       if (saved.align === "left" || saved.align === "center") state.align = saved.align;
+      // Drop update text saved by an older version.
+      if (typeof saved.text === "string" && saved.text) saveDraft();
     }
   } catch (err) {
     // Storage can be off. The tool still works without it.
@@ -150,7 +152,8 @@
 
   function saveDraft() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      // Keep the settings, footer and icons, but never the update text.
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, text: "" }));
     } catch (err) {
       // Storage can be off. The tool still works without it.
     }

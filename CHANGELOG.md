@@ -4,6 +4,12 @@ Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-19
 
+### 23:55 UTC
+
+- Stop saving the update text in the local draft, so the update field is empty when you come back. The theme, font, weight, align, footer, platform icons, usernames and Different username box still stay as you left them.
+- Remove the update text from an older saved draft when it loads.
+- Bump the page cache to `frame-v14`.
+
 ### 22:59 UTC
 
 - Add the tip card and the deadline banner to the bottom of the page. The banner strip sits under the tip card, and the tip dialog script loads only when you tap the card.
