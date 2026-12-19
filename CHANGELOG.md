@@ -2,6 +2,14 @@
 
 Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 
+## 2026-12-19
+
+### 04:14 UTC
+
+- Add a platform icon option to the footer: none, Instagram, TikTok, X, Threads, Facebook, Bluesky, GitHub or Twitch. The icon draws on the canvas before the footer text, or alone, in the theme accent colour, and stays in the draft.
+- Use the same icon vectors as the link cards on jao.life, inline in the page, so the tool adds no new request and still works offline.
+- Bump the page cache to `frame-v3`.
+
 ## 2026-12-18
 
 ### 22:01 UTC

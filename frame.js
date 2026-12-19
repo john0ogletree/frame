@@ -32,10 +32,23 @@
     mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
   };
 
+  const PLATFORMS = {
+    none: "None",
+    instagram: "Instagram",
+    tiktok: "TikTok",
+    x: "X",
+    threads: "Threads",
+    facebook: "Facebook",
+    bluesky: "Bluesky",
+    github: "GitHub",
+    twitch: "Twitch"
+  };
+
   // These fields are the draft. The guide setting is not kept.
   const state = {
     text: "",
     footer: "",
+    platform: "none",
     theme: "night",
     font: "sans",
     bold: true,
@@ -55,6 +68,15 @@
   const storyBtn = document.getElementById("downloadStory");
   const feedBtn = document.getElementById("downloadFeed");
   const statusEl = document.getElementById("status");
+  const platformName = document.getElementById("platformName");
+  const platformsEl = document.getElementById("platforms");
+
+  // Each platform button holds the vector path that the canvas draws.
+  const ICONS = {};
+  for (const btn of platformsEl.querySelectorAll("button[data-value]")) {
+    const path = btn.querySelector("path");
+    if (path) ICONS[btn.dataset.value] = new Path2D(path.getAttribute("d"));
+  }
 
   // Restore a local draft when it is valid.
   try {
@@ -64,6 +86,7 @@
       if (typeof saved.footer === "string") state.footer = saved.footer.slice(0, FOOTER_MAX);
       if (THEMES[saved.theme]) state.theme = saved.theme;
       if (FONTS[saved.font]) state.font = saved.font;
+      if (typeof saved.platform === "string" && PLATFORMS[saved.platform]) state.platform = saved.platform;
       if (typeof saved.bold === "boolean") state.bold = saved.bold;
       if (saved.align === "left" || saved.align === "center") state.align = saved.align;
     }
@@ -154,21 +177,43 @@
     return best || layout(MIN_SIZE);
   }
 
+  function drawIcon(g, key, x, y, size) {
+    const path = ICONS[key];
+    if (!path) return;
+    g.save();
+    g.translate(x, y - size / 2);
+    g.scale(size / 24, size / 24);
+    g.fill(path);
+    g.restore();
+  }
+
   function drawFooter(g, text, theme, stack) {
     const maxWidth = STORY_W - PAD_X * 2;
+    const icon = ICONS[state.platform] ? state.platform : "none";
+    const hasIcon = icon !== "none";
     let size = 38;
-    g.font = fontString(700, size, stack);
-    while (size > 22 && g.measureText(text).width > maxWidth) {
-      size -= 2;
-      g.font = fontString(700, size, stack);
+    function measure(s) {
+      g.font = fontString(700, s, stack);
+      const iconSize = hasIcon ? Math.round(s * 0.9) : 0;
+      const gap = hasIcon && text ? Math.round(s * 0.3) : 0;
+      const textWidth = text ? g.measureText(text).width : 0;
+      return { iconSize, gap, textWidth, total: iconSize + gap + textWidth };
     }
-    g.fillStyle = theme.accent;
-    g.textAlign = state.align === "center" ? "center" : "left";
-    g.textBaseline = "middle";
-    const x = state.align === "center" ? STORY_W / 2 : PAD_X;
+    let m = measure(size);
+    while (size > 22 && m.total > maxWidth) {
+      size -= 2;
+      m = measure(size);
+    }
+    const startX = state.align === "center" ? (STORY_W - m.total) / 2 : PAD_X;
     const y = SAFE_BOTTOM - PAD_Y - 22;
-    // maxWidth keeps the line inside the padding on any device font.
-    g.fillText(text, x, y, maxWidth);
+    g.fillStyle = theme.accent;
+    g.textBaseline = "middle";
+    if (hasIcon) drawIcon(g, icon, startX, y, m.iconSize);
+    if (text) {
+      g.textAlign = "left";
+      // maxWidth keeps the line inside the padding on any device font.
+      g.fillText(text, startX + m.iconSize + m.gap, y, maxWidth - m.iconSize - m.gap);
+    }
   }
 
   function drawScene(g) {
@@ -176,13 +221,14 @@
     const stack = FONTS[state.font];
     const text = state.text.replace(/\r\n?/g, "\n");
     const footer = state.footer.replace(/\s+/g, " ").trim();
+    const hasFooter = Boolean(footer || ICONS[state.platform]);
     const hasText = text.trim().length > 0;
 
     g.save();
     g.fillStyle = theme.bg;
     g.fillRect(0, 0, STORY_W, STORY_H);
 
-    const footerSpace = footer ? 92 : 0;
+    const footerSpace = hasFooter ? 92 : 0;
     const areaTop = SAFE_TOP + PAD_Y;
     const areaBottom = SAFE_BOTTOM - PAD_Y - footerSpace;
 
@@ -212,7 +258,7 @@
       g.globalAlpha = 1;
     }
 
-    if (footer) drawFooter(g, footer, theme, stack);
+    if (hasFooter) drawFooter(g, footer, theme, stack);
     g.restore();
   }
 
@@ -221,6 +267,7 @@
       btn.setAttribute("aria-pressed", String(String(state[btn.dataset.set]) === btn.dataset.value));
     }
     themeName.textContent = THEMES[state.theme].name;
+    platformName.textContent = PLATFORMS[state.platform];
     guideToggle.checked = showGuide;
     guideEl.hidden = !showGuide;
 
