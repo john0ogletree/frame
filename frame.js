@@ -23,7 +23,8 @@
     paper: { name: "Paper", bg: "#f3f6f0", ink: "#141a16", accent: "#2c6b4f" },
     moss: { name: "Moss", bg: "#2c6b4f", ink: "#f7faf3", accent: "#cfe98a" },
     sun: { name: "Sun", bg: "#f7d774", ink: "#1f1600", accent: "#7a2a09" },
-    plum: { name: "Plum", bg: "#2a1d3d", ink: "#f6f0ff", accent: "#f2ab6d" }
+    plum: { name: "Plum", bg: "#2a1d3d", ink: "#f6f0ff", accent: "#f2ab6d" },
+    remembrance: { name: "Remembrance", bg: "#1b1d2a", ink: "#f3f1ec", accent: "#e6c07b" }
   };
 
   const FONTS = {

@@ -4,6 +4,12 @@ Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-19
 
+### 04:37 UTC
+
+- Add the Remembrance theme: deep slate `#1b1d2a` with soft ivory text `#f3f1ec` and a candle-gold accent `#e6c07b`.
+- Add its swatch to the Theme row and note the six themes in the README.
+- Bump the page cache to `frame-v5`.
+
 ### 04:25 UTC
 
 - Let the platform icons be multi-select: tap several to put more than one icon in the footer, and tap one again to remove it. None clears them all.
