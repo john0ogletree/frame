@@ -44,10 +44,15 @@
     facebook: "Facebook",
     bluesky: "Bluesky",
     github: "GitHub",
-    twitch: "Twitch"
+    twitch: "Twitch",
+    youtube: "YouTube",
+    snapchat: "Snapchat",
+    linkedin: "LinkedIn",
+    website: "Website"
   };
 
-  const PLATFORM_ORDER = ["instagram", "tiktok", "x", "threads", "facebook", "bluesky", "github", "twitch"];
+  // Keep the order of the earlier icons so saved drafts draw the same way.
+  const PLATFORM_ORDER = ["instagram", "tiktok", "x", "threads", "facebook", "bluesky", "github", "twitch", "youtube", "snapchat", "linkedin", "website"];
 
   // These fields are the draft. The guide setting is not kept.
   const state = {
@@ -226,7 +231,12 @@
       size -= 2;
       m = measure(size);
     }
-    const startX = state.align === "center" ? (STORY_W - m.total) / 2 : PAD_X;
+    // The text is squeezed to the space left after the icons, so use that
+    // width to place the row. With many icons and a long footer, the row
+    // then stays inside the side padding.
+    const textLimit = Math.max(0, maxWidth - m.iconTotal - m.textGap);
+    const drawnWidth = m.iconTotal + (text ? m.textGap + Math.min(m.textWidth, textLimit) : 0);
+    const startX = state.align === "center" ? (STORY_W - drawnWidth) / 2 : PAD_X;
     const y = SAFE_BOTTOM - PAD_Y - 22;
     g.fillStyle = theme.accent;
     g.textBaseline = "middle";
@@ -240,7 +250,7 @@
     if (text) {
       g.textAlign = "left";
       // maxWidth keeps the line inside the padding on any device font.
-      g.fillText(text, x, y, maxWidth - m.iconTotal - m.textGap);
+      g.fillText(text, x, y, textLimit);
     }
   }
 

@@ -4,6 +4,12 @@ Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-19
 
+### 16:44 UTC
+
+- Add YouTube, Snapchat, LinkedIn and Website icons to the footer. The footer now has 12 platform icons to pick from, and it can show all of them at once.
+- Keep the footer inside the 88 px side padding when many icons share the row with a long footer text.
+- Bump the page cache to `frame-v10`.
+
 ### 06:46 UTC
 
 - Show a short note under the update field when the fitted text is under 34 px on the 1080-wide canvas, which shows at about 12 px on a 390 px wide phone and is hard to read in the image. The note hides again when the text fits larger.
