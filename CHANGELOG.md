@@ -4,6 +4,13 @@ Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-19
 
+### 06:04 UTC
+
+- Keep updates with many line breaks inside the 4:5 safe zone: the text can shrink below 20 px to 12 px, and lines that still do not fit are cut and end with an ellipsis. With the box off, the text can shrink below 34 px in the same way.
+- Show a note under the update field when lines are cut, with the number of lines that fit.
+- Turn on the Allow more than 500 characters box by itself when a paste takes the update past 500 characters.
+- Bump the page cache to `frame-v7`.
+
 ### 04:45 UTC
 
 - Add an Allow more than 500 characters box under the update field. It raises the limit to 2,000 characters, and the text can then shrink to 20 px to stay inside the 4:5 safe zone.
