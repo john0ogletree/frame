@@ -1,7 +1,7 @@
 // Keeps the Frame page, its script and its shared stylesheet so it opens
 // with no network. The page needs no network.
 
-const CACHE = "frame-v11";
+const CACHE = "frame-v12";
 const CSS = "https://css.jao.life/kernel.css";
 const FILES = ["./", "./frame.js"];
 

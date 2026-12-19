@@ -82,6 +82,7 @@
   const themeName = document.getElementById("themeName");
   const guideToggle = document.getElementById("guideToggle");
   const guideEl = document.getElementById("guide");
+  const shareBtn = document.getElementById("shareStory");
   const storyBtn = document.getElementById("downloadStory");
   const feedBtn = document.getElementById("downloadFeed");
   const statusEl = document.getElementById("status");
@@ -437,6 +438,7 @@
     }
 
     const hasText = state.text.trim().length > 0;
+    shareBtn.disabled = !hasText;
     storyBtn.disabled = !hasText;
     feedBtn.disabled = !hasText;
     const chars = state.text.length;
@@ -457,6 +459,59 @@
     return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
   }
 
+  function exportName(kind) {
+    return "frame-" + (kind === "story" ? "9x16" : "4x5") + "-" + fileStamp() + ".png";
+  }
+
+  // File sharing needs the Share API and the canShare check with a File.
+  function canShareFiles() {
+    if (typeof navigator.share !== "function" || typeof navigator.canShare !== "function" || typeof File !== "function") return false;
+    try {
+      return navigator.canShare({ files: [new File(["png"], "frame.png", { type: "image/png" })] });
+    } catch (err) {
+      return false;
+    }
+  }
+
+  const fileShare = canShareFiles();
+
+  // Build the PNG file with no async step, so the Share menu opens inside the
+  // button tap on phones that need a direct tap.
+  function pngFile(name) {
+    const dataUrl = canvas.toDataURL("image/png");
+    const binary = atob(dataUrl.slice(dataUrl.indexOf(",") + 1));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new File([bytes], name, { type: "image/png" });
+  }
+
+  function shareStory() {
+    if (!state.text.trim()) return;
+    const name = exportName("story");
+    if (!fileShare) {
+      download("story");
+      return;
+    }
+    try {
+      const file = pngFile(name);
+      if (!navigator.canShare({ files: [file] })) {
+        download("story");
+        return;
+      }
+      Promise.resolve(navigator.share({ files: [file] })).then(() => {
+        statusEl.textContent = "Shared " + name + ".";
+      }).catch((err) => {
+        if (err && (err.name === "AbortError" || err.name === "ShareCanceled")) {
+          statusEl.textContent = "Share canceled.";
+          return;
+        }
+        download("story");
+      });
+    } catch (err) {
+      download("story");
+    }
+  }
+
   function download(kind) {
     if (!state.text.trim()) return;
     // The preview canvas is the 9:16 export. The 4:5 export is its crop.
@@ -467,7 +522,7 @@
       source.height = SAFE_H;
       source.getContext("2d").drawImage(canvas, 0, SAFE_TOP, STORY_W, SAFE_H, 0, 0, STORY_W, SAFE_H);
     }
-    const name = "frame-" + (kind === "story" ? "9x16" : "4x5") + "-" + fileStamp() + ".png";
+    const name = exportName(kind);
     // A data URL keeps the download inside the click, so browsers do not
     // treat it as a pop-up.
     const link = document.createElement("a");
@@ -514,8 +569,15 @@
     syncControls();
   });
 
+  shareBtn.addEventListener("click", shareStory);
   storyBtn.addEventListener("click", () => download("story"));
   feedBtn.addEventListener("click", () => download("feed"));
+
+  // Show Share where the browser can share files. Elsewhere the Download
+  // buttons stay, and the 9:16 Download keeps the main style.
+  shareBtn.hidden = !fileShare;
+  shareBtn.classList.toggle("primary", fileShare);
+  storyBtn.classList.toggle("primary", !fileShare);
 
   updateText.value = state.text;
   footerInput.value = state.footer;

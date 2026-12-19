@@ -4,6 +4,12 @@ Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-19
 
+### 17:51 UTC
+
+- Add a Share 9:16 PNG button that opens the phone's Share menu with the story image, so it is easy to save to Photos. The button shows when the browser can share files.
+- Keep the Download buttons as the fallback. When the browser cannot share files, the Share button stays hidden and Download 9:16 PNG stays the main button. If the Share menu does not open, the story image downloads instead; closing the Share menu shows Share canceled.
+- Bump the page cache to `frame-v12`.
+
 ### 17:07 UTC
 
 - Add per-icon usernames: tick Different username for an icon to show a username field for each selected icon. An empty field uses the footer text, and a username can be up to 40 characters.
