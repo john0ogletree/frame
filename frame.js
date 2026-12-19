@@ -12,10 +12,12 @@
   const PAD_X = 88;
   const PAD_Y = 92;
   const MAX_LEN = 500;
+  const LONG_LEN = 2000;
   const FOOTER_MAX = 60;
   const STORAGE_KEY = "frame-draft-v1";
   const LINE_HEIGHT = 1.16;
   const MIN_SIZE = 34;
+  const MIN_SIZE_LONG = 20;
   const MAX_SIZE = 150;
 
   const THEMES = {
@@ -52,6 +54,7 @@
     text: "",
     footer: "",
     platforms: [],
+    long: false,
     theme: "night",
     font: "sans",
     bold: true,
@@ -64,6 +67,7 @@
   const editorEl = document.querySelector(".editor");
   const updateText = document.getElementById("updateText");
   const footerInput = document.getElementById("footerText");
+  const longToggle = document.getElementById("longToggle");
   const countEl = document.getElementById("count");
   const themeName = document.getElementById("themeName");
   const guideToggle = document.getElementById("guideToggle");
@@ -85,8 +89,11 @@
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (saved && typeof saved === "object") {
-      if (typeof saved.text === "string") state.text = saved.text.slice(0, MAX_LEN);
+      if (typeof saved.text === "string") state.text = saved.text.slice(0, LONG_LEN);
       if (typeof saved.footer === "string") state.footer = saved.footer.slice(0, FOOTER_MAX);
+      if (typeof saved.long === "boolean") state.long = saved.long;
+      if (state.text.length > MAX_LEN) state.long = true;
+      if (!state.long) state.text = state.text.slice(0, MAX_LEN);
       if (THEMES[saved.theme]) state.theme = saved.theme;
       if (FONTS[saved.font]) state.font = saved.font;
       if (Array.isArray(saved.platforms)) state.platforms = PLATFORM_ORDER.filter((key) => saved.platforms.includes(key));
@@ -108,6 +115,10 @@
 
   function fontString(weight, size, stack) {
     return weight + " " + size + "px " + stack;
+  }
+
+  function charLimit() {
+    return state.long ? LONG_LEN : MAX_LEN;
   }
 
   // Split text into lines that fit maxWidth. Keep line breaks and split a
@@ -157,7 +168,7 @@
 
   // Pick the largest font size where the text fits the box. At MAX_LEN chars
   // and MIN_SIZE px the text always fits.
-  function fitText(g, text, stack, weight, maxWidth, maxHeight) {
+  function fitText(g, text, stack, weight, maxWidth, maxHeight, minSize) {
     function layout(size) {
       g.font = fontString(weight, size, stack);
       const lines = wrapText(g, text, maxWidth);
@@ -165,7 +176,7 @@
       return { size, lines, lineHeight, height: lines.length * lineHeight };
     }
 
-    let low = MIN_SIZE;
+    let low = minSize;
     let high = MAX_SIZE;
     let best = null;
     while (low <= high) {
@@ -178,7 +189,7 @@
         high = mid - 1;
       }
     }
-    return best || layout(MIN_SIZE);
+    return best || layout(minSize);
   }
 
   function drawIcon(g, key, x, y, size) {
@@ -249,7 +260,7 @@
 
     if (hasText) {
       const weight = state.bold ? 800 : 400;
-      const fit = fitText(g, text, stack, weight, STORY_W - PAD_X * 2, areaBottom - areaTop);
+      const fit = fitText(g, text, stack, weight, STORY_W - PAD_X * 2, areaBottom - areaTop, state.long ? MIN_SIZE_LONG : MIN_SIZE);
       g.fillStyle = theme.ink;
       g.textAlign = state.align === "center" ? "center" : "left";
       g.textBaseline = "middle";
@@ -294,10 +305,13 @@
     guideToggle.checked = showGuide;
     guideEl.hidden = !showGuide;
 
+    const limit = charLimit();
+    longToggle.checked = state.long;
+    updateText.maxLength = limit;
     const hasText = state.text.trim().length > 0;
     storyBtn.disabled = !hasText;
     feedBtn.disabled = !hasText;
-    countEl.textContent = state.text.length + " / " + MAX_LEN;
+    countEl.textContent = state.text.length + " / " + limit;
   }
 
   function refresh() {
@@ -336,12 +350,22 @@
   }
 
   updateText.addEventListener("input", () => {
-    state.text = updateText.value.slice(0, MAX_LEN);
+    state.text = updateText.value.slice(0, charLimit());
+    if (updateText.value !== state.text) updateText.value = state.text;
     refresh();
   });
 
   footerInput.addEventListener("input", () => {
     state.footer = footerInput.value.slice(0, FOOTER_MAX);
+    refresh();
+  });
+
+  longToggle.addEventListener("change", () => {
+    state.long = longToggle.checked;
+    if (!state.long && state.text.length > MAX_LEN) {
+      state.text = state.text.slice(0, MAX_LEN);
+      updateText.value = state.text;
+    }
     refresh();
   });
 

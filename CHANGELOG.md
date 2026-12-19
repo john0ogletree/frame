@@ -4,6 +4,13 @@ Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-19
 
+### 04:45 UTC
+
+- Add an Allow more than 500 characters box under the update field. It raises the limit to 2,000 characters, and the text can then shrink to 20 px to stay inside the 4:5 safe zone.
+- Keep the box and the long text in the draft. Turning the box off cuts the text back to 500 characters.
+- Show the active limit in the counter, such as `0 / 2000`.
+- Bump the page cache to `frame-v6`.
+
 ### 04:37 UTC
 
 - Add the Remembrance theme: deep slate `#1b1d2a` with soft ivory text `#f3f1ec` and a candle-gold accent `#e6c07b`.
