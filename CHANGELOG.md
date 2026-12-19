@@ -4,6 +4,13 @@ Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-19
 
+### 22:59 UTC
+
+- Add the tip card and the deadline banner to the bottom of the page. The banner strip sits under the tip card, and the tip dialog script loads only when you tap the card.
+- Allow the banner and tip scripts, the tip dialog's inline styles, and the service worker's banner reset in the content security policy.
+- Keep clear space at the end of the page for the dock and banner. Clear the banner's saved hide choice on each visit in the service worker, so the strip shows again.
+- Bump the page cache to `frame-v13`.
+
 ### 17:51 UTC
 
 - Add a Share 9:16 PNG button that opens the phone's Share menu with the story image, so it is easy to save to Photos. The button shows when the browser can share files.

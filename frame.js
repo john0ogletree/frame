@@ -584,6 +584,44 @@
   drawScene(ctx);
   syncControls();
 
+  // The tip dialog is only needed when someone asks for it, so its script is
+  // fetched on the first tap of the card, not on every visit. A failed fetch
+  // tries again on the next tap.
+  const tipCard = document.querySelector("[data-tip-open]");
+  if (tipCard) {
+    let asked = false;
+    const ask = () => {
+      if (asked) return;
+      asked = true;
+      tipCard.removeEventListener("click", ask);
+      const script = document.createElement("script");
+      script.src = "https://tip.jao.life/tip.embed.js";
+      script.setAttribute("data-tip-auto", "false");
+      script.onload = () => {
+        if (window.TipEmbed) window.TipEmbed.open();
+      };
+      script.onerror = () => {
+        asked = false;
+        tipCard.addEventListener("click", ask);
+      };
+      document.body.appendChild(script);
+    };
+    tipCard.addEventListener("click", ask);
+  }
+
+  // Keep the page end clear of the fixed dock and banner.
+  const dock = document.querySelector(".dock");
+  if (dock) {
+    const GAP = 24;
+    const fit = () => {
+      document.documentElement.style
+        .setProperty("--end-space", Math.ceil(dock.offsetHeight + GAP) + "px");
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(dock);
+  }
+
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});

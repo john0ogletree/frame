@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src https://css.jao.life; script-src 'self'; img-src 'self' data: https://media.jao.life; worker-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="preconnect" href="https://banner.jao.life">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src https://css.jao.life 'unsafe-inline'; script-src 'self' 'sha256-HBZT28VOtei1bge9FwK8Ac+pVs/EJC5nTri4g4kA0dk=' https://banner.jao.life https://tip.jao.life; img-src 'self' data: https://media.jao.life; worker-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#0b0d0c" media="(prefers-color-scheme: dark)">
@@ -174,6 +175,23 @@
 
     <footer class="privacy-foot"><a href="https://jao.life/">jao.life</a> · <a href="https://privacy.jao.life/">Privacy policy</a></footer>
   </main>
+
+  <!-- The tip card, pinned to the bottom edge. The banner script adds the
+       strip under it. -->
+  <div class="dock fixed left-0 right-0 bottom-0 z-30 flex flex-col items-end gap-1 pointer-events-none maxw240-var-card-gap">
+    <button type="button" class="tip-card mr-1 pointer-events-auto flex items-center gap-2 max-w-1 p-2 bg-surface border-1 rounded-1 text-text-primary font-family-inherit text-left cursor-pointer shadow-1 hover-bg-surface-hover hover-border-hex-3f3f46 focus-visible-outline-1 focus-visible-outline-offset-1 maxh480-gap-4 maxh480-p-3 maxh480-rounded-2 maxh360-hidden maxw240-gap-9 maxw240-mr-2 maxw240-p-10 maxw240-max-w-3 maxw240-rounded-2 light-hover-border-hex-cfcfd6 light-shadow-2" data-tip-open="" aria-label="Send a tip">
+      <span class="tip-card-dot flex-none w-2 h-1 rounded-full bg-hex-a4c639 maxh360-w-5 maxh360-h-4 maxw240-w-5 maxw240-h-4" aria-hidden="true"></span>
+      <span class="tip-card-text flex flex-col gap-3 min-w-0">
+        <span class="tip-card-title text-1 font-semibold leading-1 maxh480-text-3 maxh360-text-4 maxw240-text-4 maxw240-leading-6">Send a tip</span>
+        <span class="tip-card-sub text-2 text-text-secondary leading-2 maxh480-hidden maxw240-hidden">PayPal · Cash App · Venmo · Chime · Bitcoin</span>
+      </span>
+      <svg class="tip-card-arrow flex-none w-3 h-2 text-text-secondary maxh480-w-4 maxh480-h-3 maxh360-w-6 maxh360-h-5 maxw240-w-6 maxw240-h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 6l6 6-6 6"></path>
+      </svg>
+    </button>
+  </div>
+
   <script src="./frame.js" defer></script>
+  <script src="https://banner.jao.life/banner.js" async></script>
 </body>
 </html>
