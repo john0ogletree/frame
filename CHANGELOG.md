@@ -4,6 +4,13 @@ Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-19
 
+### 04:25 UTC
+
+- Let the platform icons be multi-select: tap several to put more than one icon in the footer, and tap one again to remove it. None clears them all.
+- Keep a single icon from an earlier draft when it is restored.
+- Draw the selected icons in a row before the footer text, with the text and icons scaled to fit together.
+- Bump the page cache to `frame-v4`.
+
 ### 04:14 UTC
 
 - Add a platform icon option to the footer: none, Instagram, TikTok, X, Threads, Facebook, Bluesky, GitHub or Twitch. The icon draws on the canvas before the footer text, or alone, in the theme accent colour, and stays in the draft.

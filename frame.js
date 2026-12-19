@@ -44,11 +44,13 @@
     twitch: "Twitch"
   };
 
+  const PLATFORM_ORDER = ["instagram", "tiktok", "x", "threads", "facebook", "bluesky", "github", "twitch"];
+
   // These fields are the draft. The guide setting is not kept.
   const state = {
     text: "",
     footer: "",
-    platform: "none",
+    platforms: [],
     theme: "night",
     font: "sans",
     bold: true,
@@ -86,7 +88,8 @@
       if (typeof saved.footer === "string") state.footer = saved.footer.slice(0, FOOTER_MAX);
       if (THEMES[saved.theme]) state.theme = saved.theme;
       if (FONTS[saved.font]) state.font = saved.font;
-      if (typeof saved.platform === "string" && PLATFORMS[saved.platform]) state.platform = saved.platform;
+      if (Array.isArray(saved.platforms)) state.platforms = PLATFORM_ORDER.filter((key) => saved.platforms.includes(key));
+      else if (typeof saved.platform === "string" && PLATFORM_ORDER.includes(saved.platform)) state.platforms = [saved.platform];
       if (typeof saved.bold === "boolean") state.bold = saved.bold;
       if (saved.align === "left" || saved.align === "center") state.align = saved.align;
     }
@@ -187,17 +190,22 @@
     g.restore();
   }
 
+  function activePlatforms() {
+    return PLATFORM_ORDER.filter((key) => state.platforms.includes(key) && ICONS[key]);
+  }
+
   function drawFooter(g, text, theme, stack) {
     const maxWidth = STORY_W - PAD_X * 2;
-    const icon = ICONS[state.platform] ? state.platform : "none";
-    const hasIcon = icon !== "none";
+    const icons = activePlatforms();
     let size = 38;
     function measure(s) {
       g.font = fontString(700, s, stack);
-      const iconSize = hasIcon ? Math.round(s * 0.9) : 0;
-      const gap = hasIcon && text ? Math.round(s * 0.3) : 0;
+      const iconSize = icons.length ? Math.round(s * 0.9) : 0;
+      const iconGap = icons.length > 1 ? Math.round(s * 0.22) : 0;
+      const iconTotal = icons.length ? icons.length * iconSize + (icons.length - 1) * iconGap : 0;
+      const textGap = icons.length && text ? Math.round(s * 0.3) : 0;
       const textWidth = text ? g.measureText(text).width : 0;
-      return { iconSize, gap, textWidth, total: iconSize + gap + textWidth };
+      return { iconSize, iconGap, iconTotal, textGap, textWidth, total: iconTotal + textGap + textWidth };
     }
     let m = measure(size);
     while (size > 22 && m.total > maxWidth) {
@@ -208,11 +216,17 @@
     const y = SAFE_BOTTOM - PAD_Y - 22;
     g.fillStyle = theme.accent;
     g.textBaseline = "middle";
-    if (hasIcon) drawIcon(g, icon, startX, y, m.iconSize);
+    let x = startX;
+    for (let i = 0; i < icons.length; i += 1) {
+      drawIcon(g, icons[i], x, y, m.iconSize);
+      x += m.iconSize;
+      if (i < icons.length - 1) x += m.iconGap;
+    }
+    if (icons.length && text) x += m.textGap;
     if (text) {
       g.textAlign = "left";
       // maxWidth keeps the line inside the padding on any device font.
-      g.fillText(text, startX + m.iconSize + m.gap, y, maxWidth - m.iconSize - m.gap);
+      g.fillText(text, x, y, maxWidth - m.iconTotal - m.textGap);
     }
   }
 
@@ -221,7 +235,7 @@
     const stack = FONTS[state.font];
     const text = state.text.replace(/\r\n?/g, "\n");
     const footer = state.footer.replace(/\s+/g, " ").trim();
-    const hasFooter = Boolean(footer || ICONS[state.platform]);
+    const hasFooter = Boolean(footer || activePlatforms().length);
     const hasText = text.trim().length > 0;
 
     g.save();
@@ -264,10 +278,18 @@
 
   function syncControls() {
     for (const btn of editorEl.querySelectorAll("button[data-set]")) {
-      btn.setAttribute("aria-pressed", String(String(state[btn.dataset.set]) === btn.dataset.value));
+      if (btn.dataset.set === "platform") {
+        const value = btn.dataset.value;
+        const on = value === "none" ? state.platforms.length === 0 : state.platforms.includes(value);
+        btn.setAttribute("aria-pressed", String(on));
+      } else {
+        btn.setAttribute("aria-pressed", String(String(state[btn.dataset.set]) === btn.dataset.value));
+      }
     }
     themeName.textContent = THEMES[state.theme].name;
-    platformName.textContent = PLATFORMS[state.platform];
+    platformName.textContent = state.platforms.length === 0 ? PLATFORMS.none
+      : state.platforms.length <= 2 ? state.platforms.map((key) => PLATFORMS[key]).join(", ")
+      : state.platforms.length + " icons";
     guideToggle.checked = showGuide;
     guideEl.hidden = !showGuide;
 
@@ -326,6 +348,13 @@
     const btn = event.target.closest("button[data-set]");
     if (!btn) return;
     const value = btn.dataset.value;
+    if (btn.dataset.set === "platform") {
+      if (value === "none") state.platforms = [];
+      else if (state.platforms.includes(value)) state.platforms = state.platforms.filter((key) => key !== value);
+      else state.platforms = PLATFORM_ORDER.filter((key) => key === value || state.platforms.includes(key));
+      refresh();
+      return;
+    }
     state[btn.dataset.set] = value === "true" ? true : value === "false" ? false : value;
     refresh();
   });
