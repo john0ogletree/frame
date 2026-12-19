@@ -64,15 +64,10 @@
         <div class="field">
           <div class="field-head">
             <label for="updateText">Your update</label>
-            <span class="count" id="count">0 / 500</span>
+            <span class="count" id="count">0 characters</span>
           </div>
-          <textarea id="updateText" maxlength="500" rows="5" placeholder="Write a short update…" aria-describedby="updateHint"></textarea>
-          <p class="hint" id="updateHint">Text grows to fit the safe zone. Line breaks are kept.</p>
-          <p class="hint" id="clipHint" hidden></p>
-          <label class="check" for="longToggle">
-            <input type="checkbox" id="longToggle">
-            <span>Allow more than 500 characters</span>
-          </label>
+          <textarea id="updateText" rows="5" placeholder="Write an update…" aria-describedby="updateHint"></textarea>
+          <p class="hint" id="updateHint">Text grows or shrinks to fit the safe zone. Line breaks are kept.</p>
         </div>
 
         <div class="field">

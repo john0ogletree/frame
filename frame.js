@@ -11,14 +11,10 @@
   const SAFE_BOTTOM = SAFE_TOP + SAFE_H;
   const PAD_X = 88;
   const PAD_Y = 92;
-  const MAX_LEN = 500;
-  const LONG_LEN = 2000;
   const FOOTER_MAX = 60;
   const STORAGE_KEY = "frame-draft-v1";
   const LINE_HEIGHT = 1.16;
-  const MIN_SIZE = 34;
-  const MIN_SIZE_LONG = 20;
-  const MIN_SIZE_FLOOR = 12;
+  const MIN_SIZE = 1;
   const MAX_SIZE = 150;
 
   const THEMES = {
@@ -55,24 +51,19 @@
     text: "",
     footer: "",
     platforms: [],
-    long: false,
     theme: "night",
     font: "sans",
     bold: true,
     align: "center"
   };
   let showGuide = true;
-  // Info about the last text fit, so the editor can say when lines are cut.
-  let fitInfo = null;
 
   const canvas = document.getElementById("preview");
   const ctx = canvas.getContext("2d");
   const editorEl = document.querySelector(".editor");
   const updateText = document.getElementById("updateText");
   const footerInput = document.getElementById("footerText");
-  const longToggle = document.getElementById("longToggle");
   const countEl = document.getElementById("count");
-  const clipHint = document.getElementById("clipHint");
   const themeName = document.getElementById("themeName");
   const guideToggle = document.getElementById("guideToggle");
   const guideEl = document.getElementById("guide");
@@ -93,11 +84,8 @@
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (saved && typeof saved === "object") {
-      if (typeof saved.text === "string") state.text = saved.text.slice(0, LONG_LEN);
+      if (typeof saved.text === "string") state.text = saved.text;
       if (typeof saved.footer === "string") state.footer = saved.footer.slice(0, FOOTER_MAX);
-      if (typeof saved.long === "boolean") state.long = saved.long;
-      if (state.text.length > MAX_LEN) state.long = true;
-      if (!state.long) state.text = state.text.slice(0, MAX_LEN);
       if (THEMES[saved.theme]) state.theme = saved.theme;
       if (FONTS[saved.font]) state.font = saved.font;
       if (Array.isArray(saved.platforms)) state.platforms = PLATFORM_ORDER.filter((key) => saved.platforms.includes(key));
@@ -119,10 +107,6 @@
 
   function fontString(weight, size, stack) {
     return weight + " " + size + "px " + stack;
-  }
-
-  function charLimit() {
-    return state.long ? LONG_LEN : MAX_LEN;
   }
 
   // Split text into lines that fit maxWidth. Keep line breaks and split a
@@ -170,44 +154,37 @@
     return lines.length ? lines : [""];
   }
 
-  // Pick the largest font size where the text fits the box. Many line breaks
-  // can need a size below minSize, down to MIN_SIZE_FLOOR. If even that is not
-  // enough, keep the lines that fit and end them with an ellipsis, so the text
-  // never leaves the box.
-  function fitText(g, text, stack, weight, maxWidth, maxHeight, minSize) {
+  // Pick the largest font size where all the text fits the box. The text has
+  // no character limit, so the size shrinks from MAX_SIZE down to 1 px to fit
+  // every line. Very many line breaks can need less than 1 px; the line height
+  // then scales down below 1 px and every line is still kept inside the box.
+  function fitText(g, text, stack, weight, maxWidth, maxHeight) {
     function layout(size) {
       g.font = fontString(weight, size, stack);
       const lines = wrapText(g, text, maxWidth);
       const lineHeight = size * LINE_HEIGHT;
-      return { size, lines, lineHeight, height: lines.length * lineHeight, clipped: false };
+      return { size, lines, lineHeight, height: lines.length * lineHeight };
     }
 
-    function largestFit(low, high) {
-      let best = null;
-      while (low <= high) {
-        const mid = Math.floor((low + high) / 2);
-        const attempt = layout(mid);
-        if (attempt.height <= maxHeight) {
-          best = attempt;
-          low = mid + 1;
-        } else {
-          high = mid - 1;
-        }
+    let low = MIN_SIZE;
+    let high = MAX_SIZE;
+    let best = null;
+    while (low <= high) {
+      const mid = Math.floor((low + high) / 2);
+      const attempt = layout(mid);
+      if (attempt.height <= maxHeight) {
+        best = attempt;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
       }
-      return best;
     }
-
-    let best = largestFit(minSize, MAX_SIZE);
-    if (!best && minSize > MIN_SIZE_FLOOR) best = largestFit(MIN_SIZE_FLOOR, minSize - 1);
     if (best) return best;
 
-    const small = layout(MIN_SIZE_FLOOR);
-    g.font = fontString(weight, small.size, stack);
-    const maxLines = Math.max(1, Math.floor(maxHeight / small.lineHeight));
-    const lines = small.lines.slice(0, maxLines);
-    const last = lines[maxLines - 1];
-    lines[maxLines - 1] = last && g.measureText(last + "…").width <= maxWidth ? last + "…" : "…";
-    return { size: small.size, lines, lineHeight: small.lineHeight, height: lines.length * small.lineHeight, clipped: true };
+    const base = layout(MIN_SIZE);
+    const lineHeight = maxHeight / Math.max(1, base.lines.length);
+    const size = Math.min(MIN_SIZE, lineHeight / LINE_HEIGHT);
+    return { size, lines: base.lines, lineHeight, height: lineHeight * base.lines.length };
   }
 
   function drawIcon(g, key, x, y, size) {
@@ -278,8 +255,7 @@
 
     if (hasText) {
       const weight = state.bold ? 800 : 400;
-      const fit = fitText(g, text, stack, weight, STORY_W - PAD_X * 2, areaBottom - areaTop, state.long ? MIN_SIZE_LONG : MIN_SIZE);
-      fitInfo = fit;
+      const fit = fitText(g, text, stack, weight, STORY_W - PAD_X * 2, areaBottom - areaTop);
       g.fillStyle = theme.ink;
       g.textAlign = state.align === "center" ? "center" : "left";
       g.textBaseline = "middle";
@@ -291,7 +267,6 @@
         if (fit.lines[i]) g.fillText(fit.lines[i], x, firstCenter + i * fit.lineHeight);
       }
     } else {
-      fitInfo = null;
       g.fillStyle = theme.ink;
       g.globalAlpha = 0.46;
       g.textAlign = "center";
@@ -325,18 +300,11 @@
     guideToggle.checked = showGuide;
     guideEl.hidden = !showGuide;
 
-    const limit = charLimit();
-    longToggle.checked = state.long;
-    updateText.maxLength = limit;
     const hasText = state.text.trim().length > 0;
     storyBtn.disabled = !hasText;
     feedBtn.disabled = !hasText;
-    countEl.textContent = state.text.length + " / " + limit;
-    const clipped = Boolean(fitInfo && fitInfo.clipped);
-    clipHint.hidden = !clipped;
-    clipHint.textContent = clipped
-      ? "Only the first " + fitInfo.lines.length + " lines fit. Shorten the update to show all of it."
-      : "";
+    const chars = state.text.length;
+    countEl.textContent = chars + (chars === 1 ? " character" : " characters");
   }
 
   function refresh() {
@@ -375,39 +343,12 @@
   }
 
   updateText.addEventListener("input", () => {
-    state.text = updateText.value.slice(0, charLimit());
-    if (updateText.value !== state.text) updateText.value = state.text;
+    state.text = updateText.value;
     refresh();
-  });
-
-  // A paste that takes the update past 500 characters turns on the long text
-  // box before the text lands, so the whole paste stays.
-  updateText.addEventListener("paste", (event) => {
-    if (state.long || !event.clipboardData) return;
-    const pasted = event.clipboardData.getData("text");
-    if (!pasted) return;
-    const value = updateText.value;
-    const start = updateText.selectionStart ?? value.length;
-    const end = updateText.selectionEnd ?? start;
-    const nextLength = start + pasted.length + (value.length - end);
-    if (nextLength > MAX_LEN) {
-      state.long = true;
-      updateText.maxLength = LONG_LEN;
-      longToggle.checked = true;
-    }
   });
 
   footerInput.addEventListener("input", () => {
     state.footer = footerInput.value.slice(0, FOOTER_MAX);
-    refresh();
-  });
-
-  longToggle.addEventListener("change", () => {
-    state.long = longToggle.checked;
-    if (!state.long && state.text.length > MAX_LEN) {
-      state.text = state.text.slice(0, MAX_LEN);
-      updateText.value = state.text;
-    }
     refresh();
   });
 
