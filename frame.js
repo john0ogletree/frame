@@ -16,6 +16,9 @@
   const LINE_HEIGHT = 1.16;
   const MIN_SIZE = 1;
   const MAX_SIZE = 150;
+  // Text under this size on the 1080-wide canvas shows under 12 px on a
+  // 390 px wide phone, so it is hard to read in the image.
+  const READABLE_SIZE = 34;
 
   const THEMES = {
     night: { name: "Night", bg: "#0b0d0c", ink: "#f0f3ee", accent: "#a4c639" },
@@ -57,6 +60,9 @@
     align: "center"
   };
   let showGuide = true;
+  // The fitted text size of the last draw, so the editor can warn when the
+  // text is very small in the image.
+  let fitSize = null;
 
   const canvas = document.getElementById("preview");
   const ctx = canvas.getContext("2d");
@@ -64,6 +70,7 @@
   const updateText = document.getElementById("updateText");
   const footerInput = document.getElementById("footerText");
   const countEl = document.getElementById("count");
+  const smallNote = document.getElementById("smallNote");
   const themeName = document.getElementById("themeName");
   const guideToggle = document.getElementById("guideToggle");
   const guideEl = document.getElementById("guide");
@@ -256,6 +263,7 @@
     if (hasText) {
       const weight = state.bold ? 800 : 400;
       const fit = fitText(g, text, stack, weight, STORY_W - PAD_X * 2, areaBottom - areaTop);
+      fitSize = fit.size;
       g.fillStyle = theme.ink;
       g.textAlign = state.align === "center" ? "center" : "left";
       g.textBaseline = "middle";
@@ -267,6 +275,7 @@
         if (fit.lines[i]) g.fillText(fit.lines[i], x, firstCenter + i * fit.lineHeight);
       }
     } else {
+      fitSize = null;
       g.fillStyle = theme.ink;
       g.globalAlpha = 0.46;
       g.textAlign = "center";
@@ -305,6 +314,7 @@
     feedBtn.disabled = !hasText;
     const chars = state.text.length;
     countEl.textContent = chars + (chars === 1 ? " character" : " characters");
+    smallNote.hidden = !(fitSize !== null && fitSize < READABLE_SIZE);
   }
 
   function refresh() {

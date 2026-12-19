@@ -4,6 +4,11 @@ Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-19
 
+### 06:46 UTC
+
+- Show a short note under the update field when the fitted text is under 34 px on the 1080-wide canvas, which shows at about 12 px on a 390 px wide phone and is hard to read in the image. The note hides again when the text fits larger.
+- Bump the page cache to `frame-v9`.
+
 ### 06:14 UTC
 
 - Remove the character limits and the Allow more than 500 characters box. The update now has no character limit, and a paste of any length stays whole.
