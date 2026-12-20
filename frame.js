@@ -128,16 +128,16 @@
   // icons when the Different username box is on.
   for (const key of PLATFORM_ORDER) {
     const field = document.createElement("div");
-    field.className = "field focus-visible-outline-2px-solid-var-accent focus-visible-outline-offset-2px-5 display-grid gap-6px min-w-0-2 hidden-display-none";
+    field.className = "field focus-visible-outline-3 focus-visible-outline-offset-1 grid gap-6px min-w-0 hidden-display-none";
     field.hidden = true;
     const label = document.createElement("label");
-    label.className = "focus-visible-outline-2px-solid-var-accent focus-visible-outline-offset-2px-5 text-13px-2 weight-650-8 tracking-0-01em-3";
+    label.className = "focus-visible-outline-3 focus-visible-outline-offset-1 text-13px weight-650-9 tracking-0-01em-2";
     label.htmlFor = "handle-" + key;
     label.textContent = PLATFORMS[key] + " username";
     const input = document.createElement("input");
     input.id = "handle-" + key;
     input.type = "text";
-    input.className = "font-inherit-2 color-inherit focus-visible-outline-2px-solid-var-accent focus-visible-outline-offset-2px-5 type-text-w-100pct type-text-p-12px-13px type-text-border-1px-solid-var-border type-text-rounded-12px type-text-bg-surface-2 type-text-color-text type-text-text-16px type-text-leading-1-45 type-text-min-h-48px type-text-placeholder-color-muted type-text-placeholder-opacity-0-82 type-text-focus-border-color-accent type-text-focus-outline-2px-solid-var-accent type-text-focus-outline-offset-1px";
+    input.className = "font-inherit color-inherit focus-visible-outline-3 focus-visible-outline-offset-1 w-full p-12px-13px border-1 rounded-5 bg-surface-2-2 text-text text-16px-2 leading-1-45-3 min-h-48px placeholder-color-muted placeholder-opacity-0-82 focus-border-color-accent focus-outline-3 focus-outline-offset-2";
     input.maxLength = HANDLE_MAX;
     input.placeholder = "Same as footer";
     input.autocomplete = "off";

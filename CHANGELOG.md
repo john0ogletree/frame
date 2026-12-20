@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-19
 
+### 23:05 ET
+
+- Share more duplicate utility classes in `css.jao.life/kernel.css`, so the Frame page and the username fields that the script adds use fewer class names and the shared stylesheet is smaller. The page looks the same. Bump the cache to `frame-v19`.
+
 ### 22:08 ET
 
 - Share duplicate utility classes in `css.jao.life/kernel.css`, so the Frame page and the username fields that the script adds use fewer class names and the shared stylesheet is smaller. The page looks the same. Bump the cache to `frame-v18`.
