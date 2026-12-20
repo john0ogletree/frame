@@ -47,9 +47,9 @@
 
     <p class="lede focus-visible-outline-3 focus-visible-outline-offset-1 max-w-62ch m-min-14px-calc-8px-0-5vw-0-min-18px-7155 color-muted-12 text-min-16px-calc-14px-0-15vw leading-1-45-3">Write a text update. It stays inside the 4:5 feed area of a 9:16 story frame.</p>
 
-    <div class="workspace focus-visible-outline-3 focus-visible-outline-offset-1 grid grid-template-columns-minmax-0-1fr gap-min-22px-calc-14px-0-8vw items-start minw900-grid-template-columns-minmax-0-430px-minmax-0-1fr minw900-gap-min-40px-calc-20px-1-5vw">
-      <section class="preview focus-visible-outline-3 focus-visible-outline-offset-1 grid gap-12px justify-items-center min-w-0 minw900-order-1 minw900-position-sticky minw900-top-20px" aria-label="Preview">
-        <div class="stage focus-visible-outline-3 focus-visible-outline-offset-1 position-relative w-full max-w-min-100pct-300px aspect-9-16 rounded-20px overflow-hidden bg-0b0d0c shadow-0-0-0-1px-var-border-var-shadow minw600-maxw899-max-w-min-100pct-340px minw900-max-w-min-100pct-420px-calc-100vh-210px-b7e8" id="stage">
+    <div class="workspace focus-visible-outline-3 focus-visible-outline-offset-1 grid grid-template-columns-minmax-0-1fr gap-min-22px-calc-14px-0-8vw items-start min-w-900:grid-template-columns-minmax-0-430px-minmax-0-1fr min-w-900:gap-min-40px-calc-20px-1-5vw">
+      <section class="preview focus-visible-outline-3 focus-visible-outline-offset-1 grid gap-12px justify-items-center min-w-0 min-w-900:order-1 min-w-900:position-sticky min-w-900:top-20px" aria-label="Preview">
+        <div class="stage focus-visible-outline-3 focus-visible-outline-offset-1 position-relative w-full max-w-min-100pct-300px aspect-9-16 rounded-20px overflow-hidden bg-0b0d0c shadow-0-0-0-1px-var-border-var-shadow min-w-600-max-w-899:max-w-min-100pct-340px min-w-900:max-w-min-100pct-420px-calc-100vh-210px-b7e8" id="stage">
           <canvas id="preview" width="1080" height="1920" role="img" aria-label="Preview of the update in a 9:16 story frame. The text stays inside the central 4:5 safe zone." class="focus-visible-outline-3 focus-visible-outline-offset-1 block w-full h-100pct-3"></canvas>
           <div class="guide focus-visible-outline-3 focus-visible-outline-offset-1 trim-14-84375pct position-absolute inset-0 pointer-events-none" id="guide" aria-hidden="true">
             <span class="trim trim-top focus-visible-outline-3 focus-visible-outline-offset-1 position-absolute left-0 right-0 bg-rgba-8-10-9-0-6 top-0 h-trim"></span>
@@ -178,14 +178,14 @@
 
   <!-- The tip card, pinned to the bottom edge. The banner script adds the
        strip under it. -->
-  <div class="dock fixed left-0 right-0 bottom-0 z-30 flex flex-col items-end gap-1 pointer-events-none maxw240-var-card-gap focus-visible-outline-3 focus-visible-outline-offset-1">
-    <button type="button" class="tip-card mr-1 pointer-events-auto flex items-center gap-2 max-w-1 p-2 bg-surface border-1 rounded-1 text-text-primary font-family-inherit text-left cursor-pointer shadow-1 hover-bg-surface-hover hover-border-hex-3f3f46 focus-visible-outline-1 focus-visible-outline-offset-1 maxh480-gap-4 maxh480-p-3 maxh480-rounded-2 maxh360-hidden maxw240-gap-strip maxw240-mr-2 maxw240-p-10 maxw240-max-w-3 maxw240-rounded-2 light-hover-border-hex-cfcfd6 light-shadow-2 font-inherit color-inherit tap-transparent focus-visible-outline-3" data-tip-open="" aria-label="Send a tip">
-      <span class="tip-card-dot flex-none w-2 h-1 rounded-pill bg-hex-a4c639 maxh360-w-5 maxh360-h-4 maxw240-w-5 maxw240-h-4 focus-visible-outline-3 focus-visible-outline-offset-1" aria-hidden="true"></span>
+  <div class="dock fixed left-0 right-0 bottom-0 z-30 flex flex-col items-end gap-1 pointer-events-none max-w-240:var-card-gap focus-visible-outline-3 focus-visible-outline-offset-1">
+    <button type="button" class="tip-card mr-1 pointer-events-auto flex items-center gap-2 max-w-1 p-2 bg-surface border-1 rounded-1 text-text-primary font-family-inherit text-left cursor-pointer shadow-1 hover-bg-surface-hover hover-border-hex-3f3f46 focus-visible-outline-1 focus-visible-outline-offset-1 max-h-480:gap-4 max-h-480:p-3 max-h-480:rounded-2 max-h-360:hidden max-w-240:gap-strip max-w-240:mr-2 max-w-240:p-10 max-w-240:max-w-3 max-w-240:rounded-2 light:hover-border-hex-cfcfd6 light:shadow-2 font-inherit color-inherit tap-transparent focus-visible-outline-3" data-tip-open="" aria-label="Send a tip">
+      <span class="tip-card-dot flex-none w-2 h-1 rounded-pill bg-hex-a4c639 max-h-360:w-5 max-h-360:h-4 max-w-240:w-5 max-w-240:h-4 focus-visible-outline-3 focus-visible-outline-offset-1" aria-hidden="true"></span>
       <span class="tip-card-text flex flex-col gap-3 min-w-0 focus-visible-outline-3 focus-visible-outline-offset-1">
-        <span class="tip-card-title text-1 font-semibold leading-1 maxh480-text-3 maxh360-text-4 maxw240-text-4 maxw240-leading-6 focus-visible-outline-3 focus-visible-outline-offset-1">Send a tip</span>
-        <span class="tip-card-sub text-2 text-text-secondary leading-2 maxh480-hidden maxw240-hidden focus-visible-outline-3 focus-visible-outline-offset-1">PayPal · Cash App · Venmo · Chime · Bitcoin</span>
+        <span class="tip-card-title text-1 font-semibold leading-1 max-h-480:text-3 max-h-360:text-4 max-w-240:text-4 max-w-240:leading-6 focus-visible-outline-3 focus-visible-outline-offset-1">Send a tip</span>
+        <span class="tip-card-sub text-2 text-text-secondary leading-2 max-h-480:hidden max-w-240:hidden focus-visible-outline-3 focus-visible-outline-offset-1">PayPal · Cash App · Venmo · Chime · Bitcoin</span>
       </span>
-      <svg class="tip-card-arrow flex-none w-3 h-2 text-text-secondary maxh480-w-4 maxh480-h-3 maxh360-w-6 maxh360-h-5 maxw240-w-6 maxw240-h-5 focus-visible-outline-3 focus-visible-outline-offset-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg class="tip-card-arrow flex-none w-3 h-2 text-text-secondary max-h-480:w-4 max-h-480:h-3 max-h-360:w-6 max-h-360:h-5 max-w-240:w-6 max-w-240:h-5 focus-visible-outline-3 focus-visible-outline-offset-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 6l6 6-6 6" class="focus-visible-outline-3 focus-visible-outline-offset-1"></path>
       </svg>
     </button>

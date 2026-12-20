@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-19
 
+### 23:48 ET
+
+- Use colon responsive class names on the Frame page, such as `min-w-900:order-1`, `min-w-600-max-w-899:max-w-min-100pct-340px`, `max-w-240:var-card-gap`, `light:shadow-2` and `motion-reduce:text`. The page looks the same. Bump the cache to `frame-v20`.
+
 ### 23:05 ET
 
 - Share more duplicate utility classes in `css.jao.life/kernel.css`, so the Frame page and the username fields that the script adds use fewer class names and the shared stylesheet is smaller. The page looks the same. Bump the cache to `frame-v19`.
