@@ -3,9 +3,9 @@
 // script that clears the banner's saved hide choice, so the strip shows on
 // each visit.
 
-const CACHE = "frame-v15";
+const CACHE = "frame-v16";
 const CSS = "https://css.jao.life/kernel.css";
-const FILES = ["./", "./frame.js"];
+const FILES = ["./", "./frame.js", "./page.css"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {

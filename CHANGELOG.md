@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-19
 
+### 20:47 ET
+
+- Move the Frame page styles (`.page-frame`) into a local `page.css` file loaded after `kernel.css`. Allow the page's own stylesheet in the content security policy and keep it in the service worker cache. Bump the cache to `frame-v16`. The page looks the same.
+
 ### 19:10 ET
 
 - Ask before the page closes or reloads when the update field has text, so an update is not lost by accident. The browser shows its own short message. With an empty update field, the page closes or reloads as before.
