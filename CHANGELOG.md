@@ -1,54 +1,52 @@
 # Changelog
 
-Notable changes to frame.jao.life. Dates and times are UTC, newest first.
+Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Georgia), newest first.
 
-## 2026-12-20
+## 2026-12-19
 
-### 00:10 UTC
+### 19:10 ET
 
 - Ask before the page closes or reloads when the update field has text, so an update is not lost by accident. The browser shows its own short message. With an empty update field, the page closes or reloads as before.
 - Bump the page cache to `frame-v15`.
 
-## 2026-12-19
-
-### 23:55 UTC
+### 18:55 ET
 
 - Stop saving the update text in the local draft, so the update field is empty when you come back. The theme, font, weight, align, footer, platform icons, usernames and Different username box still stay as you left them.
 - Remove the update text from an older saved draft when it loads.
 - Bump the page cache to `frame-v14`.
 
-### 22:59 UTC
+### 17:59 ET
 
 - Add the tip card and the deadline banner to the bottom of the page. The banner strip sits under the tip card, and the tip dialog script loads only when you tap the card.
 - Allow the banner and tip scripts, the tip dialog's inline styles, and the service worker's banner reset in the content security policy.
 - Keep clear space at the end of the page for the dock and banner. Clear the banner's saved hide choice on each visit in the service worker, so the strip shows again.
 - Bump the page cache to `frame-v13`.
 
-### 17:51 UTC
+### 12:51 ET
 
 - Add a Share 9:16 PNG button that opens the phone's Share menu with the story image, so it is easy to save to Photos. The button shows when the browser can share files.
 - Keep the Download buttons as the fallback. When the browser cannot share files, the Share button stays hidden and Download 9:16 PNG stays the main button. If the Share menu does not open, the story image downloads instead; closing the Share menu shows Share canceled.
 - Bump the page cache to `frame-v12`.
 
-### 17:07 UTC
+### 12:07 ET
 
 - Add per-icon usernames: tick Different username for an icon to show a username field for each selected icon. An empty field uses the footer text, and a username can be up to 40 characters.
 - Draw each icon that has its own username as an icon and username pair after the icons that share the footer. The footer wraps to more lines when it does not fit on one line, and the update text gets less room.
 - Keep the usernames and the box in the draft. Older drafts keep working.
 - Bump the page cache to `frame-v11`.
 
-### 16:44 UTC
+### 11:44 ET
 
 - Add YouTube, Snapchat, LinkedIn and Website icons to the footer. The footer now has 12 platform icons to pick from, and it can show all of them at once.
 - Keep the footer inside the 88 px side padding when many icons share the row with a long footer text.
 - Bump the page cache to `frame-v10`.
 
-### 06:46 UTC
+### 01:46 ET
 
 - Show a short note under the update field when the fitted text is under 34 px on the 1080-wide canvas, which shows at about 12 px on a 390 px wide phone and is hard to read in the image. The note hides again when the text fits larger.
 - Bump the page cache to `frame-v9`.
 
-### 06:14 UTC
+### 01:14 ET
 
 - Remove the character limits and the Allow more than 500 characters box. The update now has no character limit, and a paste of any length stays whole.
 - Shrink the text until every line fits the 4:5 safe zone, from 150 px down to 1 px, and below 1 px for very many line breaks. No line is cut and there is no ellipsis or cut note.
@@ -56,48 +54,48 @@ Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 - Keep the text of older drafts, including drafts over 500 characters.
 - Bump the page cache to `frame-v8`.
 
-### 06:04 UTC
+### 01:04 ET
 
 - Keep updates with many line breaks inside the 4:5 safe zone: the text can shrink below 20 px to 12 px, and lines that still do not fit are cut and end with an ellipsis. With the box off, the text can shrink below 34 px in the same way.
 - Show a note under the update field when lines are cut, with the number of lines that fit.
 - Turn on the Allow more than 500 characters box by itself when a paste takes the update past 500 characters.
 - Bump the page cache to `frame-v7`.
 
-### 04:45 UTC
+## 2026-12-18
+
+### 23:45 ET
 
 - Add an Allow more than 500 characters box under the update field. It raises the limit to 2,000 characters, and the text can then shrink to 20 px to stay inside the 4:5 safe zone.
 - Keep the box and the long text in the draft. Turning the box off cuts the text back to 500 characters.
 - Show the active limit in the counter, such as `0 / 2000`.
 - Bump the page cache to `frame-v6`.
 
-### 04:37 UTC
+### 23:37 ET
 
 - Add the Remembrance theme: deep slate `#1b1d2a` with soft ivory text `#f3f1ec` and a candle-gold accent `#e6c07b`.
 - Add its swatch to the Theme row and note the six themes in the README.
 - Bump the page cache to `frame-v5`.
 
-### 04:25 UTC
+### 23:25 ET
 
 - Let the platform icons be multi-select: tap several to put more than one icon in the footer, and tap one again to remove it. None clears them all.
 - Keep a single icon from an earlier draft when it is restored.
 - Draw the selected icons in a row before the footer text, with the text and icons scaled to fit together.
 - Bump the page cache to `frame-v4`.
 
-### 04:14 UTC
+### 23:14 ET
 
 - Add a platform icon option to the footer: none, Instagram, TikTok, X, Threads, Facebook, Bluesky, GitHub or Twitch. The icon draws on the canvas before the footer text, or alone, in the theme accent colour, and stays in the draft.
 - Use the same icon vectors as the link cards on jao.life, inline in the page, so the tool adds no new request and still works offline.
 - Bump the page cache to `frame-v3`.
 
-## 2026-12-18
-
-### 22:01 UTC
+### 17:01 ET
 
 - Load the shared stylesheet at `css.jao.life/kernel.css` instead of the local `frame.css`, and move the Frame styles into `kernel.css` under `.page-frame`.
 - Allow that stylesheet in the content security policy.
 - Keep the shared stylesheet in the browser for offline use, and bump the page cache to `frame-v2`.
 
-### 21:41 UTC
+### 16:41 ET
 
 - Publish Frame at frame.jao.life: write a text update that stays inside the 4:5 feed safe zone of a 9:16 story frame, and download both sizes as PNG.
 - Add the web manifest, `CNAME`, README and this changelog.
