@@ -2,6 +2,12 @@
 
 Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Georgia), newest first.
 
+## 2026-12-20
+
+### 10:20 ET
+
+- New icons and share card for Frame. The tab icon and app icons now show the J ring around a laurel wreath with a sunny hill landscape, in place of the phone frame. Redraw `frame/favicon.svg`, `frame/favicon.ico`, `frame/icon-192.png`, `frame/icon-512.png`, `frame/apple-touch-icon.png` and `frame/og.png` in the `media` repo. The share card now shows the mark in a white tile next to the title. Update the icon notes in both READMEs.
+
 ## 2026-12-19
 
 ### 23:48 ET
