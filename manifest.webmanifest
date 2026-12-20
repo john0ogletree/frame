@@ -1,7 +1,7 @@
 {
   "name": "Frame",
   "short_name": "Frame",
-  "description": "Write a text update that stays inside the 4:5 feed safe zone of a 9:16 story frame. Download both sizes as PNG. No cookies, no tracking.",
+  "description": "Make a text post for your feed and story. Add your handle, pick a look, and save both sizes as PNG. No cookies, no tracking.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -27,7 +27,7 @@
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Frame on a phone: the 4:5 safe zone preview and the editor"
+      "label": "Frame on a phone: the starter cards and the Story 9:16 preview with the 4:5 safe zone"
     },
     {
       "src": "https://media.jao.life/frame/screenshot-wide.png",

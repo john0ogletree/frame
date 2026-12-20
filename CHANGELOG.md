@@ -4,6 +4,25 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-20
 
+### 18:55 ET
+
+- Simplify the script: one look clean-up helper now serves the draft, My look and the shelf, and starter cards and shelf posts apply their look through the same helper. Remove the extra redraw before a shelf thumbnail and reuse the shelf save helper.
+- Raise the phone context text in the preview to the 12 px text floor, so it matches the other small text on the page.
+- Note the backdrop in the My look note.
+- Refresh the install screenshots in the `media` repo to match, and bump the page cache to `frame-v22`.
+
+### 18:48 ET
+
+- Update the phone install screenshot label in `manifest.webmanifest` to match the new page: the starter cards and the Story 9:16 preview with the 4:5 safe zone. The install screenshots in the `media` repo now show the current page.
+
+### 17:25 ET
+
+- Add eight creator space features to Frame: a branded header mark, "your post studio" wording, five starter cards, saved My look, backdrop styles, a small label and highlight words, a Story/Feed preview switch with phone context, and a local Your shelf of recent posts with thumbnails.
+- Rename the username label to handle. Keep the look, backdrop, saved look and shelf in this browser only, in `localStorage`. The draft still leaves out the update text, small label and highlight words.
+- Draw the small label, the accent-colour highlight words and the Soft glow, Paper grain and Soft edge backdrops on the canvas, so they show in the exported PNG files. The label and highlight fields are not saved in the draft.
+- Hide the phone context in the Feed 4:5 preview, and raise the segmented buttons to the 44 px touch target.
+- Add `.page-frame` component rules to `css.jao.life/kernel.css` for the studio bar, starter cards, preview switch, context layer, ghost buttons and shelf. Bump the page cache to `frame-v21`.
+
 ### 10:20 ET
 
 - New icons and share card for Frame. The tab icon and app icons now show the J ring around a laurel wreath with a sunny hill landscape, in place of the phone frame. Redraw `frame/favicon.svg`, `frame/favicon.ico`, `frame/icon-192.png`, `frame/icon-512.png`, `frame/apple-touch-icon.png` and `frame/og.png` in the `media` repo. The share card now shows the mark in a white tile next to the title. Update the icon notes in both READMEs.
