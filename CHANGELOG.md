@@ -2,6 +2,13 @@
 
 Notable changes to frame.jao.life. Dates and times are UTC, newest first.
 
+## 2026-12-20
+
+### 00:10 UTC
+
+- Ask before the page closes or reloads when the update field has text, so an update is not lost by accident. The browser shows its own short message. With an empty update field, the page closes or reloads as before.
+- Bump the page cache to `frame-v15`.
+
 ## 2026-12-19
 
 ### 23:55 UTC

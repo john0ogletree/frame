@@ -542,6 +542,14 @@
     refresh();
   });
 
+  // The update text is not saved, so ask before a close or reload loses it.
+  // The browser shows its own short message; this handler only asks it to.
+  window.addEventListener("beforeunload", (event) => {
+    if (!state.text.trim()) return;
+    event.preventDefault();
+    event.returnValue = "";
+  });
+
   footerInput.addEventListener("input", () => {
     state.footer = footerInput.value.slice(0, FOOTER_MAX);
     refresh();
