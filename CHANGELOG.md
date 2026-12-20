@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-19
 
+### 21:49 ET
+
+- Go back to one global utility-first stylesheet. Remove the local `page.css` file, put the Frame page styles in `css.jao.life/kernel.css` as utility classes, and load only the shared stylesheet. Give the username fields that the script adds the same utility classes as the static fields. Remove the page's own stylesheet from the content security policy and the service worker cache. Bump the cache to `frame-v17`.
+
 ### 20:47 ET
 
 - Move the Frame page styles (`.page-frame`) into a local `page.css` file loaded after `kernel.css`. Allow the page's own stylesheet in the content security policy and keep it in the service worker cache. Bump the cache to `frame-v16`. The page looks the same.
