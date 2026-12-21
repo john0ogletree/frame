@@ -4,6 +4,14 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-20
 
+### 22:05 ET
+
+- Load the shared helper script `https://css.jao.life/site.js` in the page head and allow `https://css.jao.life` in the content security policy. It adds the Auto, Light and Dark theme switch to the footer and handles the new Share this page button (the phone Share menu when there is one, otherwise it copies the page link).
+- Replace the footer with the shared `.site-foot` block: an About this site note, the Updated date, the Share this page button and links to jao.life, Updates and the privacy policy.
+- Add `404.html`, the shared not-found page.
+- Keep `https://css.jao.life/site.js` in the service worker cache beside the shared stylesheet, and bump the page cache to `frame-v23`.
+- Update the README.
+
 ### 18:55 ET
 
 - Simplify the script: one look clean-up helper now serves the draft, My look and the shelf, and starter cards and shelf posts apply their look through the same helper. Remove the extra redraw before a shelf thumbnail and reuse the shelf save helper.
