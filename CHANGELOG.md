@@ -2,6 +2,13 @@
 
 Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Georgia), newest first.
 
+## 2026-12-22
+
+### 01:12 ET
+
+- Point the Updates link in the footer and `404.html` at `updates.jao.life`, and update the Updated date to December 22, 2026.
+- Bump the page cache to `frame-v24`.
+
 ## 2026-12-20
 
 ### 22:05 ET
