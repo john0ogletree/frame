@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 18:20 ET
+
+- Load the shared helper script from `js.jao.life` as `https://js.jao.life/site.js?v=1`, allow `https://js.jao.life` in the content security policy, bump the cache to `storyline-v8` and update the README.
+
 ### 18:05 ET
 
 - Make the preview panel on wide screens only as wide as the stage and its padding, centered in its column, so the dark panel no longer leaves empty space around the stage. On phones and tablets the panel still spans the column. Load the shared stylesheet as `kernel.css?v=6`, bump the cache to `storyline-v7` and update the README.
