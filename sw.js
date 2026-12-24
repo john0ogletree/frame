@@ -3,7 +3,7 @@
 // script that clears the banner's saved hide choice, so the strip shows on
 // each visit.
 
-const CACHE = "frame-v28";
+const CACHE = "frame-v29";
 const CSS = "https://css.jao.life/kernel.css";
 const SITE = "https://css.jao.life/site.js";
 const FILES = ["./", "./frame.js"];

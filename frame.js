@@ -22,6 +22,7 @@
   const LINE_HEIGHT = 1.16;
   const MIN_SIZE = 1;
   const MAX_SIZE = 150;
+  const MAX_LEN = 500;
   // Text under this size on the 1080-wide canvas shows under 12 px on a
   // 390 px wide phone, so it is hard to read in the image.
   const READABLE_SIZE = 34;
@@ -437,10 +438,11 @@
     return lines.length ? lines : [""];
   }
 
-  // Pick the largest font size where all the text fits the box. The text has
-  // no character limit, so the size shrinks from MAX_SIZE down to 1 px to fit
-  // every line. Very many line breaks can need less than 1 px; the line height
-  // then scales down below 1 px and every line is still kept inside the box.
+  // Pick the largest font size where all the text fits the box. The update has
+  // a limit of MAX_LEN characters, and the size still shrinks from MAX_SIZE
+  // down to 1 px to fit every line. Very many line breaks can need less than
+  // 1 px; the line height then scales down below 1 px and every line is still
+  // kept inside the box.
   function fitText(g, text, stack, weight, maxWidth, maxHeight) {
     function layout(size) {
       g.font = fontString(weight, size, stack);
@@ -879,8 +881,8 @@
     storyBtn.disabled = !hasText;
     feedBtn.disabled = !hasText;
     keepBtn.disabled = !hasText;
-    const chars = state.text.length;
-    countEl.textContent = chars + (chars === 1 ? " character" : " characters");
+    updateText.maxLength = MAX_LEN;
+    countEl.textContent = state.text.length + " / " + MAX_LEN;
     smallNote.hidden = !(fitSize !== null && fitSize < READABLE_SIZE);
   }
 
@@ -1049,7 +1051,7 @@
 
   function openPost(post) {
     clearPicture();
-    state.text = post.text;
+    state.text = String(post.text || "").slice(0, MAX_LEN);
     state.kicker = post.kicker;
     state.highlight = post.highlight;
     applyLook(post);
@@ -1084,7 +1086,7 @@
     const template = TEMPLATES[key];
     if (!template) return;
     clearPicture();
-    state.text = template.text;
+    state.text = template.text.slice(0, MAX_LEN);
     state.kicker = template.kicker;
     state.highlight = template.highlight;
     applyLook(template);
@@ -1183,7 +1185,8 @@
   }
 
   updateText.addEventListener("input", () => {
-    state.text = updateText.value;
+    state.text = updateText.value.slice(0, MAX_LEN);
+    if (updateText.value !== state.text) updateText.value = state.text;
     refresh();
   });
 
