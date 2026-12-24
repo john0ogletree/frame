@@ -4,6 +4,11 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 09:29 ET
+
+- Give the page a new studio look: soft gradient backdrop, rounded card panels, pill segmented controls and buttons, restyled fields, platform icons, theme swatches and download buttons, and a gradient main action button. On wide screens the preview stays in view beside the editor.
+- Update the light and dark colours and the `theme-color` meta tags. Bump the cache to `storyline-v2` and update the README.
+
 ### 09:05 ET
 
 - Rename the site from Frame to Storyline at `storyline.jao.life`. Change the title, heading, manifest, meta tags, share links and README.
