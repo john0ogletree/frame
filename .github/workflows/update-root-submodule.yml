@@ -1,0 +1,55 @@
+name: Update root submodule pointer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-root-pointer
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the root repo
+        uses: actions/checkout@v4
+        with:
+          repository: john0ogletree/Link-in-bio
+          ref: main
+          ssh-key: ${{ secrets.ROOT_DEPLOY_KEY }}
+      - name: Move this repo's pointer in the root
+        env:
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -e
+          SUBMODULE="repos/${GITHUB_REPOSITORY#*/}"
+          git remote set-url origin git@github.com:john0ogletree/Link-in-bio.git
+          git config user.name 'john0ogletree'
+          git config user.email 'jo783750@gmail.com'
+          if [ -z "$TARGET_SHA" ]; then
+            TARGET_SHA="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | awk '{print $1}')"
+          fi
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            CURRENT_SHA="$(git ls-files --stage -- "$SUBMODULE" | awk '{print $2}')"
+            if [ "$CURRENT_SHA" = "$TARGET_SHA" ]; then
+              echo "The pointer is already current."
+              exit 0
+            fi
+            git update-index --cacheinfo "160000,$TARGET_SHA,$SUBMODULE"
+            git commit -m 'Update submodule pointers'
+            if git push origin HEAD:main; then
+              echo "Moved the $SUBMODULE pointer to $TARGET_SHA."
+              exit 0
+            fi
+            echo "Push failed. Trying again."
+            sleep 5
+          done
+          echo "Could not move the $SUBMODULE pointer." >&2
+          exit 1
