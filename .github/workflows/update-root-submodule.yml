@@ -31,6 +31,10 @@ jobs:
           git remote set-url origin git@github.com:john0ogletree/Link-in-bio.git
           git config user.name 'john0ogletree'
           git config user.email 'jo783750@gmail.com'
+          if [ -z "$(git ls-files --stage -- "$SUBMODULE" | awk '$1 == "160000" {print $2}')" ]; then
+            echo "No submodule entry at $SUBMODULE in the root repo." >&2
+            exit 1
+          fi
           if [ -z "$TARGET_SHA" ]; then
             TARGET_SHA="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | awk '{print $1}')"
           fi
