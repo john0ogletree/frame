@@ -2,6 +2,14 @@
 
 Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Georgia), newest first.
 
+## 2026-12-24
+
+### 05:11 ET
+
+- Add a Picture control to the editor: Add a picture opens the file picker, and Change picture or Remove picture replaces or clears it. A JPEG, PNG, WebP or other image file up to 20 MB fills the 9:16 frame, cropped from the centre, with a dark or light wash in the theme so the words stay easy to read. The picture shows in the preview, the saved shelf picture, the Share story image and both PNG downloads.
+- The picture stays on this device and is never uploaded. It is not saved in the draft, My look or the shelf, and a starter card or an opened shelf post clears it. The page asks before it closes or reloads when a picture is added and the update field is empty.
+- Bump the page cache to `frame-v25` and update the README.
+
 ## 2026-12-22
 
 ### 01:12 ET

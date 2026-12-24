@@ -25,6 +25,7 @@
   // Text under this size on the 1080-wide canvas shows under 12 px on a
   // 390 px wide phone, so it is hard to read in the image.
   const READABLE_SIZE = 34;
+  const IMAGE_MAX_BYTES = 20 * 1024 * 1024;
 
   const THEMES = {
     night: { name: "Night", bg: "#0b0d0c", ink: "#f0f3ee", accent: "#a4c639", dark: true },
@@ -166,6 +167,10 @@
   let previewMode = "story";
   let savedLook = null;
   let shelf = [];
+  // The picture for this post. It stays in this browser only and is not kept
+  // in the draft, My look or the shelf.
+  let picture = null;
+  let pictureName = "";
   // The fitted text size of the last draw, so the editor can warn when the
   // text is very small in the image.
   let fitSize = null;
@@ -296,6 +301,49 @@
   } catch (err) {
     shelf = [];
   }
+
+  // Picture control. It shows in the editor below the footer field. The
+  // picture fills the frame behind the words and never leaves this browser.
+  const pictureControl = document.createElement("div");
+  pictureControl.className = "control focus-visible-outline-3 focus-visible-outline-offset-1 grid gap-6px min-w-0";
+  const pictureHead = document.createElement("div");
+  pictureHead.className = "control-head focus-visible-outline-3 focus-visible-outline-offset-1 flex items-baseline gap-8px";
+  const pictureLabel = document.createElement("span");
+  pictureLabel.className = "control-label focus-visible-outline-3 focus-visible-outline-offset-1 text-13px weight-650-9 tracking-0-01em-2";
+  pictureLabel.id = "pictureLabel";
+  pictureLabel.textContent = "Picture";
+  const pictureNameEl = document.createElement("span");
+  pictureNameEl.className = "control-note focus-visible-outline-3 focus-visible-outline-offset-1 color-muted-12 text-12px";
+  pictureNameEl.id = "pictureName";
+  pictureNameEl.textContent = "None";
+  pictureHead.append(pictureLabel, pictureNameEl);
+  const pictureRow = document.createElement("div");
+  pictureRow.className = "look-row";
+  const choosePictureBtn = document.createElement("button");
+  choosePictureBtn.type = "button";
+  choosePictureBtn.className = "ghost-btn";
+  choosePictureBtn.id = "choosePicture";
+  choosePictureBtn.textContent = "Add a picture";
+  choosePictureBtn.setAttribute("aria-describedby", "pictureHint");
+  const removePictureBtn = document.createElement("button");
+  removePictureBtn.type = "button";
+  removePictureBtn.className = "ghost-btn";
+  removePictureBtn.id = "removePicture";
+  removePictureBtn.textContent = "Remove picture";
+  removePictureBtn.disabled = true;
+  pictureRow.append(choosePictureBtn, removePictureBtn);
+  const pictureInput = document.createElement("input");
+  pictureInput.type = "file";
+  pictureInput.id = "pictureInput";
+  pictureInput.accept = "image/*";
+  pictureInput.hidden = true;
+  const pictureHint = document.createElement("p");
+  pictureHint.className = "hint focus-visible-outline-3 focus-visible-outline-offset-1 m-0 color-muted-12 text-12px leading-1-4";
+  pictureHint.id = "pictureHint";
+  pictureHint.textContent = "The picture fills the frame behind the words, with a soft wash so the words stay easy to read. It stays on this device and is not saved in the draft or shelf.";
+  pictureControl.append(pictureHead, pictureRow, pictureInput, pictureHint);
+  const keepRow = keepBtn.closest(".look-row");
+  if (keepRow) keepRow.before(pictureControl);
 
   // One optional username field for each platform. It shows for the selected
   // icons when the Different username box is on.
@@ -549,6 +597,18 @@
     return "rgba(" + r + ", " + gValue + ", " + b + ", " + alpha + ")";
   }
 
+  // A chosen picture fills the whole story frame and is cropped from the
+  // centre, like a phone story backdrop. A wash in the theme keeps the words
+  // easy to read. The guide is still only on screen, never in the saved PNG.
+  function drawPicture(g, img, theme) {
+    const scale = Math.max(STORY_W / img.naturalWidth, STORY_H / img.naturalHeight);
+    const w = img.naturalWidth * scale;
+    const h = img.naturalHeight * scale;
+    g.drawImage(img, (STORY_W - w) / 2, (STORY_H - h) / 2, w, h);
+    g.fillStyle = theme.dark ? "rgba(0, 0, 0, 0.5)" : "rgba(255, 255, 255, 0.72)";
+    g.fillRect(0, 0, STORY_W, STORY_H);
+  }
+
   // A backdrop sits behind the words on the exported picture. The guide is
   // still only on screen, never in the saved PNG.
   function drawBackdrop(g, theme) {
@@ -645,7 +705,8 @@
     g.save();
     g.fillStyle = theme.bg;
     g.fillRect(0, 0, STORY_W, STORY_H);
-    drawBackdrop(g, theme);
+    if (picture) drawPicture(g, picture, theme);
+    else drawBackdrop(g, theme);
 
     const footerLayout = hasFooter ? layoutFooter(g, groups, stack) : null;
     const footerSpace = hasFooter ? 92 + (footerLayout.lines.length - 1) * footerLayout.lineStep : 0;
@@ -739,6 +800,10 @@
     contextHandle.textContent = handle;
     studioHandle.textContent = handle;
     contextAvatar.textContent = avatarText(handle);
+
+    pictureNameEl.textContent = picture ? pictureName : "None";
+    removePictureBtn.disabled = !picture;
+    choosePictureBtn.textContent = picture ? "Change picture" : "Add a picture";
 
     const selected = activePlatforms();
     handleToggle.checked = state.useHandles;
@@ -922,6 +987,7 @@
   }
 
   function openPost(post) {
+    clearPicture();
     state.text = post.text;
     state.kicker = post.kicker;
     state.highlight = post.highlight;
@@ -948,9 +1014,15 @@
     statusEl.textContent = "Shelf cleared.";
   }
 
+  function clearPicture() {
+    picture = null;
+    pictureName = "";
+  }
+
   function applyTemplate(key) {
     const template = TEMPLATES[key];
     if (!template) return;
+    clearPicture();
     state.text = template.text;
     state.kicker = template.kicker;
     state.highlight = template.highlight;
@@ -1067,9 +1139,54 @@
   // The update text is not saved, so ask before a close or reload loses it.
   // The browser shows its own short message; this handler only asks it to.
   window.addEventListener("beforeunload", (event) => {
-    if (!state.text.trim()) return;
+    if (!state.text.trim() && !picture) return;
     event.preventDefault();
     event.returnValue = "";
+  });
+
+  choosePictureBtn.addEventListener("click", () => pictureInput.click());
+
+  removePictureBtn.addEventListener("click", () => {
+    if (!picture) return;
+    clearPicture();
+    refresh();
+    statusEl.textContent = "Picture removed.";
+  });
+
+  pictureInput.addEventListener("change", () => {
+    const file = pictureInput.files && pictureInput.files[0];
+    pictureInput.value = "";
+    if (!file) return;
+    if (!/^image\//.test(file.type)) {
+      statusEl.textContent = "Pick an image file, such as a JPEG or PNG.";
+      return;
+    }
+    if (file.size > IMAGE_MAX_BYTES) {
+      statusEl.textContent = "That picture is over 20 MB. Pick a smaller one.";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) {
+          statusEl.textContent = "Could not read that picture. Pick another image file.";
+          return;
+        }
+        picture = img;
+        pictureName = file.name || "Picture";
+        refresh();
+        statusEl.textContent = "Picture added. It stays on this device.";
+      };
+      img.onerror = () => {
+        statusEl.textContent = "Could not read that picture. Pick another image file.";
+      };
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => {
+      statusEl.textContent = "Could not read that picture file.";
+    };
+    reader.readAsDataURL(file);
   });
 
   footerInput.addEventListener("input", () => {
