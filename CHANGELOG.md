@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 18:05 ET
+
+- Make the preview panel on wide screens only as wide as the stage and its padding, centered in its column, so the dark panel no longer leaves empty space around the stage. On phones and tablets the panel still spans the column. Load the shared stylesheet as `kernel.css?v=6`, bump the cache to `storyline-v7` and update the README.
+
 ### 16:45 ET
 
 - Make the page more compact: smaller masthead, title, studio bar, starter cards, editor, preview, downloads and shelf, with tighter gaps and padding and slightly narrower panels. Load the shared stylesheet as `kernel.css?v=5`, bump the cache to `storyline-v6` and update the README.
