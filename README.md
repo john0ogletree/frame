@@ -22,7 +22,7 @@ This is `storyline/og.png` in the `media` repo, 1200 × 630. It is the image tha
 
 - `index.html` — the page.
 - `storyline.js` — draws the update on the canvas, fits the text, saves the draft settings and makes the PNG files.
-- `sw.js` — keeps the page, its script, the shared stylesheet and the shared helper script for offline use, and clears the banner's saved hide choice. The cache is named `storyline-v2`; change that name when the page changes in a way the old copy must not keep.
+- `sw.js` — keeps the page, its script, the shared stylesheet and the shared helper script for offline use, and clears the banner's saved hide choice. The cache is named `storyline-v3`; change that name when the page changes in a way the old copy must not keep. The page loads the shared stylesheet as `kernel.css?v=2`; raise that number when a new look must show at once.
 - `404.html` — the not-found page, which links back to `jao.life`, Updates and the privacy policy.
 - `manifest.webmanifest` — the name, colours, app icons and screenshots used when the page is added to a home screen.
 - `CNAME` — the subdomain name for GitHub Pages.

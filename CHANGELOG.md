@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 10:03 ET
+
+- Load the shared stylesheet as `kernel.css?v=2` and bump the cache to `storyline-v3`, so the new studio look shows at once and browsers do not keep the old stylesheet. Update the README.
+
 ### 09:29 ET
 
 - Give the page a new studio look: soft gradient backdrop, rounded card panels, pill segmented controls and buttons, restyled fields, platform icons, theme swatches and download buttons, and a gradient main action button. On wide screens the preview stays in view beside the editor.
