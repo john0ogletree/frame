@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 05:47 ET
+
+- Make the picture box shrink first when the words are long, so the words keep a minimum size of 34 px on the canvas. The box still takes up to 58% of the safe zone height for short words and shrinks as far as 22% for long words. If the words still do not fit at the smallest box, they shrink more and the editor shows its small-text note. Update the hint text, README and the page cache to `frame-v28`.
+
 ### 05:32 ET
 
 - Update the Updated date to December 24, 2026 and bump the page cache to `frame-v27`.

@@ -25,6 +25,12 @@
   // Text under this size on the 1080-wide canvas shows under 12 px on a
   // 390 px wide phone, so it is hard to read in the image.
   const READABLE_SIZE = 34;
+  // Picture box limits as a share of the space between the top of the words
+  // area and the bottom of the word space. With a picture, the words keep at
+  // least READABLE_SIZE, so a long caption shrinks the picture first.
+  const PICTURE_MAX_RATIO = 0.58;
+  const PICTURE_MIN_RATIO = 0.22;
+  const PICTURE_GAP = 56;
   const IMAGE_MAX_BYTES = 20 * 1024 * 1024;
 
   const THEMES = {
@@ -340,7 +346,7 @@
   const pictureHint = document.createElement("p");
   pictureHint.className = "hint focus-visible-outline-3 focus-visible-outline-offset-1 m-0 color-muted-12 text-12px leading-1-4";
   pictureHint.id = "pictureHint";
-  pictureHint.textContent = "The picture shows whole in a box above the words, inside the safe zone. It stays on this device and is not saved in the draft or shelf.";
+  pictureHint.textContent = "The picture shows whole in a box above the words, inside the safe zone. It gets smaller when the words are long, so the words stay readable. It stays on this device and is not saved in the draft or shelf.";
   pictureControl.append(pictureHead, pictureRow, pictureInput, pictureHint);
   const keepRow = keepBtn.closest(".look-row");
   if (keepRow) keepRow.before(pictureControl);
@@ -462,6 +468,15 @@
     const lineHeight = maxHeight / Math.max(1, base.lines.length);
     const size = Math.min(MIN_SIZE, lineHeight / LINE_HEIGHT);
     return { size, lines: base.lines, lineHeight, height: lineHeight * base.lines.length };
+  }
+
+  // True when the text fits the box at the given size. Used to pick the
+  // largest picture box that leaves the words at READABLE_SIZE or larger.
+  function textFitsAt(g, text, stack, weight, maxWidth, maxHeight, size) {
+    if (maxHeight <= 0) return false;
+    g.font = fontString(weight, size, stack);
+    const lines = wrapText(g, text, maxWidth);
+    return lines.length * size * LINE_HEIGHT <= maxHeight;
   }
 
   function drawIcon(g, key, x, y, size) {
@@ -598,8 +613,11 @@
   }
 
   // A chosen picture shows whole in a rounded box above the words inside the
-  // safe zone. The words shrink to fit the space left below it. The guide is
-  // still only on screen, never in the saved PNG.
+  // safe zone. The box takes up to 58% of the height and shrinks to 22% when
+  // the words need the room, so the words stay at READABLE_SIZE or larger when
+  // they can. If the words still do not fit at the smallest box, they shrink
+  // more and the editor shows its small-text note. The guide is still only on
+  // screen, never in the saved PNG.
   function drawPicture(g, img, top, maxW, maxH) {
     const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
     const w = img.naturalWidth * scale;
@@ -738,9 +756,36 @@
     }
 
     if (picture) {
-      const maxH = Math.max(0, Math.round((areaBottom - areaTop) * 0.58));
-      const h = drawPicture(g, picture, areaTop, STORY_W - PAD_X * 2, maxH);
-      areaTop += Math.round(h) + 56;
+      const areaH = Math.max(0, areaBottom - areaTop);
+      const picW = STORY_W - PAD_X * 2;
+      const maxH = Math.round(areaH * PICTURE_MAX_RATIO);
+      const minH = Math.min(maxH, Math.round(areaH * PICTURE_MIN_RATIO));
+      let picH = maxH;
+      if (hasText && areaH > 0) {
+        const weight = state.bold ? 800 : 400;
+        // The drawn height follows the box limit until the picture's own shape
+        // is the cap, so check the height the picture will really take.
+        const textFits = (limit) => {
+          const scale = Math.min(picW / picture.naturalWidth, limit / picture.naturalHeight);
+          const h = picture.naturalHeight * scale;
+          return textFitsAt(g, text, stack, weight, picW, areaBottom - (areaTop + h + PICTURE_GAP), READABLE_SIZE);
+        };
+        let low = minH;
+        let high = maxH;
+        let best = minH;
+        while (low <= high) {
+          const mid = Math.floor((low + high) / 2);
+          if (textFits(mid)) {
+            best = mid;
+            low = mid + 1;
+          } else {
+            high = mid - 1;
+          }
+        }
+        picH = best;
+      }
+      const h = drawPicture(g, picture, areaTop, picW, picH);
+      areaTop += Math.round(h) + PICTURE_GAP;
     }
 
     if (hasText) {
