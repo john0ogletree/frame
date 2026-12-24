@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 11:03 ET
+
+- Make the big serif masthead title show at full size; a more specific `.brand` rule kept it at 24 px on phones. Load the shared stylesheet as `kernel.css?v=4` and bump the cache to `storyline-v5`.
+
 ### 10:58 ET
 
 - Give the page a clearly new look: an ink masthead with a large serif title, studio bar and intro, a warm paper backdrop, an ink preview panel, cream editor and shelf cards, serif headings, field labels and textarea, round platform buttons, pill controls and a lime main download button. Wrap the header, studio bar and intro in one `.masthead` section.
