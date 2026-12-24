@@ -4,6 +4,12 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 09:05 ET
+
+- Rename the site from Frame to Storyline at `storyline.jao.life`. Change the title, heading, manifest, meta tags, share links and README.
+- Rename `frame.js` to `storyline.js`. Change the page hooks to `.page-storyline`, `.motion-off-storyline` and `.storyline-app`, the local storage keys to `storyline-draft-v1`, `storyline-look-v1` and `storyline-posts-v1`, and the PNG names to `storyline-`.
+- Move the icons, share card and screenshots from `media.jao.life/frame/` to `media.jao.life/storyline/`. Set the cache to `storyline-v1`. The old `frame.jao.life` links stop working.
+
 ### 05:52 ET
 
 - Set a limit of 500 characters on the update text. The field stops at 500 characters, pasted text is cut at 500, an opened shelf post is cut at 500, the counter reads `x / 500`, and the starter cards stay under the limit. Update the README and bump the page cache to `frame-v29`.

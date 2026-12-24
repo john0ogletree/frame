@@ -1,6 +1,6 @@
 {
-  "name": "Frame",
-  "short_name": "Frame",
+  "name": "Storyline",
+  "short_name": "Storyline",
   "description": "Make a text post for your feed and story. Add your handle, pick a look, and save both sizes as PNG. No cookies, no tracking.",
   "start_url": "/",
   "scope": "/",
@@ -9,13 +9,13 @@
   "theme_color": "#0b0d0c",
   "icons": [
     {
-      "src": "https://media.jao.life/frame/icon-192.png",
+      "src": "https://media.jao.life/storyline/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "https://media.jao.life/frame/icon-512.png",
+      "src": "https://media.jao.life/storyline/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
@@ -23,18 +23,18 @@
   ],
   "screenshots": [
     {
-      "src": "https://media.jao.life/frame/screenshot-phone.png",
+      "src": "https://media.jao.life/storyline/screenshot-phone.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Frame on a phone: the starter cards and the Story 9:16 preview with the 4:5 safe zone"
+      "label": "Storyline on a phone: the starter cards and the Story 9:16 preview with the 4:5 safe zone"
     },
     {
-      "src": "https://media.jao.life/frame/screenshot-wide.png",
+      "src": "https://media.jao.life/storyline/screenshot-wide.png",
       "sizes": "1280x800",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Frame on a desktop screen: the editor and the preview side by side"
+      "label": "Storyline on a desktop screen: the editor and the preview side by side"
     }
   ]
 }

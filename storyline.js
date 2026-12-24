@@ -1,4 +1,4 @@
-// Frame — write a text update and keep it inside the 4:5 feed safe zone
+// Storyline — write a text update and keep it inside the 4:5 feed safe zone
 // of a 9:16 story frame. Draws on a canvas in this browser and downloads PNGs.
 // No network, no cookies, no tracking. The draft stays in this browser only.
 (() => {
@@ -15,9 +15,9 @@
   const HANDLE_MAX = 40;
   const KICKER_MAX = 28;
   const HIGHLIGHT_MAX = 40;
-  const STORAGE_KEY = "frame-draft-v1";
-  const LOOK_KEY = "frame-look-v1";
-  const POSTS_KEY = "frame-posts-v1";
+  const STORAGE_KEY = "storyline-draft-v1";
+  const LOOK_KEY = "storyline-look-v1";
+  const POSTS_KEY = "storyline-posts-v1";
   const POSTS_MAX = 6;
   const LINE_HEIGHT = 1.16;
   const MIN_SIZE = 1;
@@ -1108,14 +1108,14 @@
   }
 
   function exportName(kind) {
-    return "frame-" + (kind === "story" ? "9x16" : "4x5") + "-" + fileStamp() + ".png";
+    return "storyline-" + (kind === "story" ? "9x16" : "4x5") + "-" + fileStamp() + ".png";
   }
 
   // File sharing needs the Share API and the canShare check with a File.
   function canShareFiles() {
     if (typeof navigator.share !== "function" || typeof navigator.canShare !== "function" || typeof File !== "function") return false;
     try {
-      return navigator.canShare({ files: [new File(["png"], "frame.png", { type: "image/png" })] });
+      return navigator.canShare({ files: [new File(["png"], "storyline.png", { type: "image/png" })] });
     } catch (err) {
       return false;
     }

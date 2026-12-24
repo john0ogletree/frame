@@ -1,12 +1,12 @@
-// Keeps the Frame page, its script and its shared stylesheet so it opens
+// Keeps the Storyline page, its script and its shared stylesheet so it opens
 // with no network. The page needs no network. The page is served with a tiny
 // script that clears the banner's saved hide choice, so the strip shows on
 // each visit.
 
-const CACHE = "frame-v29";
+const CACHE = "storyline-v1";
 const CSS = "https://css.jao.life/kernel.css";
 const SITE = "https://css.jao.life/site.js";
-const FILES = ["./", "./frame.js"];
+const FILES = ["./", "./storyline.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
