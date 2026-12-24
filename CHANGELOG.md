@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 05:32 ET
+
+- Update the Updated date to December 24, 2026 and bump the page cache to `frame-v27`.
+
 ### 05:25 ET
 
 - Show the picture whole in a rounded box above the words inside the 4:5 safe zone, in place of a cropped background behind the words. The box takes up to 58% of the safe zone height, keeps the picture's shape and is centred. The words shrink to fit the space below it.

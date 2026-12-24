@@ -22,7 +22,7 @@ This is `frame/og.png` in the `media` repo, 1200 × 630. It is the image that ot
 
 - `index.html` — the page.
 - `frame.js` — draws the update on the canvas, fits the text, saves the draft settings and makes the PNG files.
-- `sw.js` — keeps the page, its script, the shared stylesheet and the shared helper script for offline use, and clears the banner's saved hide choice. The cache is named `frame-v26`; change that name when the page changes in a way the old copy must not keep.
+- `sw.js` — keeps the page, its script, the shared stylesheet and the shared helper script for offline use, and clears the banner's saved hide choice. The cache is named `frame-v27`; change that name when the page changes in a way the old copy must not keep.
 - `404.html` — the not-found page, which links back to `jao.life`, Updates and the privacy policy.
 - `manifest.webmanifest` — the name, colours, app icons and screenshots used when the page is added to a home screen.
 - `CNAME` — the subdomain name for GitHub Pages.
