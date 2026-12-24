@@ -1,6 +1,6 @@
 # storyline.jao.life
 
-A place to write a text update for Instagram at [storyline.jao.life](https://storyline.jao.life). The update sits in the 4:5 safe zone of a 9:16 story frame. The page has an ink masthead with a large serif title, a warm paper backdrop, an ink preview panel, cream cards, serif headings and field labels, pill controls and, on wide screens, a preview that stays in view beside the editor.
+A place to write a text update for Instagram at [storyline.jao.life](https://storyline.jao.life). The update sits in the 4:5 safe zone of a 9:16 story frame. The page has an ink masthead with a large serif title, a warm paper backdrop, an ink preview panel, cream cards, serif headings and field labels, pill controls and, on wide screens, a preview that stays in view beside the editor. The layout is compact: small panels, short gaps and tight spacing in the masthead, cards, editor, preview, downloads and shelf.
 
 ## What this is
 
@@ -22,7 +22,7 @@ This is `storyline/og.png` in the `media` repo, 1200 × 630. It is the image tha
 
 - `index.html` — the page.
 - `storyline.js` — draws the update on the canvas, fits the text, saves the draft settings and makes the PNG files.
-- `sw.js` — keeps the page, its script, the shared stylesheet and the shared helper script for offline use, and clears the banner's saved hide choice. The cache is named `storyline-v5`; change that name when the page changes in a way the old copy must not keep. The page loads the shared stylesheet as `kernel.css?v=4`; raise that number when a new look must show at once.
+- `sw.js` — keeps the page, its script, the shared stylesheet and the shared helper script for offline use, and clears the banner's saved hide choice. The cache is named `storyline-v6`; change that name when the page changes in a way the old copy must not keep. The page loads the shared stylesheet as `kernel.css?v=5`; raise that number when a new look must show at once.
 - `404.html` — the not-found page, which links back to `jao.life`, Updates and the privacy policy.
 - `manifest.webmanifest` — the name, colours, app icons and screenshots used when the page is added to a home screen.
 - `CNAME` — the subdomain name for GitHub Pages.

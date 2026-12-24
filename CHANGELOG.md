@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 16:45 ET
+
+- Make the page more compact: smaller masthead, title, studio bar, starter cards, editor, preview, downloads and shelf, with tighter gaps and padding and slightly narrower panels. Load the shared stylesheet as `kernel.css?v=5`, bump the cache to `storyline-v6` and update the README.
+
 ### 11:03 ET
 
 - Make the big serif masthead title show at full size; a more specific `.brand` rule kept it at 24 px on phones. Load the shared stylesheet as `kernel.css?v=4` and bump the cache to `storyline-v5`.
