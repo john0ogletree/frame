@@ -4,6 +4,11 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 10:58 ET
+
+- Give the page a clearly new look: an ink masthead with a large serif title, studio bar and intro, a warm paper backdrop, an ink preview panel, cream editor and shelf cards, serif headings, field labels and textarea, round platform buttons, pill controls and a lime main download button. Wrap the header, studio bar and intro in one `.masthead` section.
+- Change the light and dark colours and the `theme-color` meta tags. Update the manifest colours. Load the shared stylesheet as `kernel.css?v=3`, bump the cache to `storyline-v4` and update the README.
+
 ### 10:03 ET
 
 - Load the shared stylesheet as `kernel.css?v=2` and bump the cache to `storyline-v3`, so the new studio look shows at once and browsers do not keep the old stylesheet. Update the README.
