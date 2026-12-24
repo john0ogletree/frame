@@ -4,9 +4,14 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 05:25 ET
+
+- Show the picture whole in a rounded box above the words inside the 4:5 safe zone, in place of a cropped background behind the words. The box takes up to 58% of the safe zone height, keeps the picture's shape and is centred. The words shrink to fit the space below it.
+- Bump the page cache to `frame-v26` and update the README.
+
 ### 05:11 ET
 
-- Add a Picture control to the editor: Add a picture opens the file picker, and Change picture or Remove picture replaces or clears it. A JPEG, PNG, WebP or other image file up to 20 MB fills the 9:16 frame, cropped from the centre, with a dark or light wash in the theme so the words stay easy to read. The picture shows in the preview, the saved shelf picture, the Share story image and both PNG downloads.
+- Add a Picture control to the editor: Add a picture opens the file picker, and Change picture or Remove picture replaces or clears it. A JPEG, PNG, WebP or other image file up to 20 MB shows whole in a rounded box above the words, inside the 4:5 safe zone. The box takes up to 58% of the safe zone height, keeps the picture's shape and is centred, and the words shrink to fit the space below it. The picture shows in the preview, the saved shelf picture, the Share story image and both PNG downloads.
 - The picture stays on this device and is never uploaded. It is not saved in the draft, My look or the shelf, and a starter card or an opened shelf post clears it. The page asks before it closes or reloads when a picture is added and the update field is empty.
 - Bump the page cache to `frame-v25` and update the README.
 

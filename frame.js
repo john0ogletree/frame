@@ -340,7 +340,7 @@
   const pictureHint = document.createElement("p");
   pictureHint.className = "hint focus-visible-outline-3 focus-visible-outline-offset-1 m-0 color-muted-12 text-12px leading-1-4";
   pictureHint.id = "pictureHint";
-  pictureHint.textContent = "The picture fills the frame behind the words, with a soft wash so the words stay easy to read. It stays on this device and is not saved in the draft or shelf.";
+  pictureHint.textContent = "The picture shows whole in a box above the words, inside the safe zone. It stays on this device and is not saved in the draft or shelf.";
   pictureControl.append(pictureHead, pictureRow, pictureInput, pictureHint);
   const keepRow = keepBtn.closest(".look-row");
   if (keepRow) keepRow.before(pictureControl);
@@ -597,16 +597,27 @@
     return "rgba(" + r + ", " + gValue + ", " + b + ", " + alpha + ")";
   }
 
-  // A chosen picture fills the whole story frame and is cropped from the
-  // centre, like a phone story backdrop. A wash in the theme keeps the words
-  // easy to read. The guide is still only on screen, never in the saved PNG.
-  function drawPicture(g, img, theme) {
-    const scale = Math.max(STORY_W / img.naturalWidth, STORY_H / img.naturalHeight);
+  // A chosen picture shows whole in a rounded box above the words inside the
+  // safe zone. The words shrink to fit the space left below it. The guide is
+  // still only on screen, never in the saved PNG.
+  function drawPicture(g, img, top, maxW, maxH) {
+    const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
     const w = img.naturalWidth * scale;
     const h = img.naturalHeight * scale;
-    g.drawImage(img, (STORY_W - w) / 2, (STORY_H - h) / 2, w, h);
-    g.fillStyle = theme.dark ? "rgba(0, 0, 0, 0.5)" : "rgba(255, 255, 255, 0.72)";
-    g.fillRect(0, 0, STORY_W, STORY_H);
+    const x = (STORY_W - w) / 2;
+    const radius = Math.min(28, w / 2, h / 2);
+    g.save();
+    g.beginPath();
+    g.moveTo(x + radius, top);
+    g.arcTo(x + w, top, x + w, top + h, radius);
+    g.arcTo(x + w, top + h, x, top + h, radius);
+    g.arcTo(x, top + h, x, top, radius);
+    g.arcTo(x, top, x + w, top, radius);
+    g.closePath();
+    g.clip();
+    g.drawImage(img, x, top, w, h);
+    g.restore();
+    return h;
   }
 
   // A backdrop sits behind the words on the exported picture. The guide is
@@ -705,13 +716,12 @@
     g.save();
     g.fillStyle = theme.bg;
     g.fillRect(0, 0, STORY_W, STORY_H);
-    if (picture) drawPicture(g, picture, theme);
-    else drawBackdrop(g, theme);
+    drawBackdrop(g, theme);
 
     const footerLayout = hasFooter ? layoutFooter(g, groups, stack) : null;
     const footerSpace = hasFooter ? 92 + (footerLayout.lines.length - 1) * footerLayout.lineStep : 0;
     const areaTopBase = SAFE_TOP + PAD_Y;
-    const areaTop = areaTopBase + (hasKicker ? 74 : 0);
+    let areaTop = areaTopBase + (hasKicker ? 74 : 0);
     const areaBottom = SAFE_BOTTOM - PAD_Y - footerSpace;
 
     if (hasKicker) {
@@ -725,6 +735,12 @@
       g.textAlign = state.align === "center" ? "center" : "left";
       g.textBaseline = "middle";
       g.fillText(kicker, state.align === "center" ? STORY_W / 2 : PAD_X, areaTopBase + 16, STORY_W - PAD_X * 2);
+    }
+
+    if (picture) {
+      const maxH = Math.max(0, Math.round((areaBottom - areaTop) * 0.58));
+      const h = drawPicture(g, picture, areaTop, STORY_W - PAD_X * 2, maxH);
+      areaTop += Math.round(h) + 56;
     }
 
     if (hasText) {
