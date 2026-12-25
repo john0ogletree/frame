@@ -1,4 +1,4 @@
-// Storyline — write a text update and keep it inside the 4:5 feed safe zone
+// Storyline — write a text update and keep it inside the 4:3 feed safe zone
 // of a 9:16 story frame. Draws on a canvas in this browser and downloads PNGs.
 // No network, no cookies, no tracking. The draft stays in this browser only.
 (() => {
@@ -6,7 +6,7 @@
 
   const STORY_W = 1080;
   const STORY_H = 1920;
-  const SAFE_H = (STORY_W * 5) / 4;
+  const SAFE_H = (STORY_W * 3) / 4;
   const SAFE_TOP = (STORY_H - SAFE_H) / 2;
   const SAFE_BOTTOM = SAFE_TOP + SAFE_H;
   const PAD_X = 88;
@@ -850,14 +850,14 @@
     guideField.hidden = feedPreview;
     stageEl.classList.toggle("stage-feed", feedPreview);
     canvas.setAttribute("aria-label", feedPreview
-      ? "Preview of the 4:5 feed post. The text stays inside the safe zone."
-      : "Preview of the update in a 9:16 story frame. The text stays inside the central 4:5 safe zone.");
+      ? "Preview of the 4:3 feed post. The text stays inside the safe zone."
+      : "Preview of the update in a 9:16 story frame. The text stays inside the central 4:3 safe zone.");
     for (const btn of previewEl.querySelectorAll("button[data-preview]")) {
       btn.setAttribute("aria-pressed", String(btn.dataset.preview === previewMode));
     }
     previewNote.textContent = feedPreview
-      ? "This is how the 4:5 post looks in the feed. The words stay inside the safe zone."
-      : "Words stay inside the bright 4:5 box. The dimmed top and bottom show only in the 9:16 story.";
+      ? "This is how the 4:3 post looks in the feed. The words stay inside the safe zone."
+      : "Words stay inside the bright 4:3 box. The dimmed top and bottom show only in the 9:16 story.";
 
     const handle = displayHandle();
     contextHandle.textContent = handle;
@@ -1108,7 +1108,7 @@
   }
 
   function exportName(kind) {
-    return "storyline-" + (kind === "story" ? "9x16" : "4x5") + "-" + fileStamp() + ".png";
+    return "storyline-" + (kind === "story" ? "9x16" : "4x3") + "-" + fileStamp() + ".png";
   }
 
   // File sharing needs the Share API and the canShare check with a File.
@@ -1164,7 +1164,7 @@
   function download(kind) {
     if (!state.text.trim()) return;
     rememberPost();
-    // The preview canvas is the 9:16 export. The 4:5 export is its crop.
+    // The preview canvas is the 9:16 export. The 4:3 export is its crop.
     let source = canvas;
     if (kind === "feed") {
       source = document.createElement("canvas");

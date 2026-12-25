@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 20:24 ET
+
+- Change the feed post from 4:5 to 4:3 so a post needs no manual crop on Instagram. The feed safe zone is now 1080 × 810, centered in the 9:16 story, so the top and bottom 555 px show only in a story. The Feed 4:3 preview crops the stage to the same band, the feed PNG is 1080 × 810 and its file name uses `4x3`. Update the guide, preview notes, labels, manifest and README. Load the shared stylesheet as `kernel.css?v=7` and bump the cache to `storyline-v9`.
+
 ### 18:20 ET
 
 - Load the shared helper script from `js.jao.life` as `https://js.jao.life/site.js?v=1`, allow `https://js.jao.life` in the content security policy, bump the cache to `storyline-v8` and update the README.
