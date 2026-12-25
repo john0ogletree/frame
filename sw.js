@@ -3,8 +3,8 @@
 // script that clears the banner's saved hide choice, so the strip shows on
 // each visit.
 
-const CACHE = "storyline-v9";
-const CSS = "https://css.jao.life/kernel.css?v=7";
+const CACHE = "storyline-v10";
+const CSS = "https://css.jao.life/kernel.css?v=8";
 const SITE = "https://js.jao.life/site.js?v=1";
 const FILES = ["./", "./storyline.js"];
 
