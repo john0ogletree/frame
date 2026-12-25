@@ -4,6 +4,10 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 20:56 ET
+
+- Restore the feed post to 4:5 portrait. Instagram's new post screen uses a 4:5 crop frame; a 3:4 or 4:3 image shows bars and the crop control. The feed safe zone is 1080 × 1350 again, centered in the 9:16 story, so the top and bottom 285 px show only in a story. The Feed 4:5 preview crops the stage to the same band, the feed PNG is 1080 × 1350 and its file name uses `4x5`. Update the guide, preview notes, labels, manifest and README. Load the shared stylesheet as `kernel.css?v=9` and bump the cache to `storyline-v11`.
+
 ### 20:43 ET
 
 - Change the feed post from 4:3 to 3:4 portrait, the tallest shape Instagram takes in the feed without a manual crop. A 4:3 landscape post showed black bars and a crop control in Instagram. The feed safe zone is now 1080 × 1440, centered in the 9:16 story, so the top and bottom 240 px show only in a story. The Feed 3:4 preview crops the stage to the same band, the feed PNG is 1080 × 1440 and its file name uses `3x4`. Update the guide, preview notes, labels, manifest and README. Load the shared stylesheet as `kernel.css?v=8` and bump the cache to `storyline-v10`.
