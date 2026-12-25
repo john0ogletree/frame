@@ -33,6 +33,15 @@
   const PICTURE_MIN_RATIO = 0.22;
   const PICTURE_GAP = 56;
   const IMAGE_MAX_BYTES = 20 * 1024 * 1024;
+  // Watermark limits. The mark sits inside the 4:5 safe zone so it shows in
+  // both the story and the feed crop. Sizes are the mark's widest side.
+  const WATERMARK_KEY = "storyline-watermark-v1";
+  const WATERMARK_MAX_BYTES = 5 * 1024 * 1024;
+  const WATERMARK_POSITIONS = ["top-left", "top-right", "bottom-left", "bottom-right"];
+  const WATERMARK_WIDTHS = { small: 120, medium: 180, large: 260 };
+  const WATERMARK_MAX_HEIGHT_RATIO = 0.2;
+  const WM_GAP = 24;
+  const WM_INSET = 48;
 
   const THEMES = {
     night: { name: "Night", bg: "#0b0d0c", ink: "#f0f3ee", accent: "#a4c639", dark: true },
@@ -168,7 +177,10 @@
     font: "sans",
     bold: true,
     align: "center",
-    texture: "clean"
+    texture: "clean",
+    watermarkPos: "bottom-right",
+    watermarkSize: "medium",
+    watermarkOpacity: 0.8
   };
   let showGuide = true;
   let previewMode = "story";
@@ -178,6 +190,9 @@
   // in the draft, My look or the shelf.
   let picture = null;
   let pictureName = "";
+  // The watermark is a brand mark that stays on this device for next time.
+  let watermark = null;
+  let watermarkName = "";
   // The fitted text size of the last draw, so the editor can warn when the
   // text is very small in the image.
   let fitSize = null;
@@ -258,7 +273,10 @@
       font: FONTS[raw.font] ? raw.font : "sans",
       bold: typeof raw.bold === "boolean" ? raw.bold : true,
       align: raw.align === "left" ? "left" : "center",
-      texture: TEXTURES[raw.texture] ? raw.texture : "clean"
+      texture: TEXTURES[raw.texture] ? raw.texture : "clean",
+      watermarkPos: WATERMARK_POSITIONS.includes(raw.watermarkPos) ? raw.watermarkPos : "bottom-right",
+      watermarkSize: WATERMARK_WIDTHS[raw.watermarkSize] ? raw.watermarkSize : "medium",
+      watermarkOpacity: typeof raw.watermarkOpacity === "number" && raw.watermarkOpacity >= 0.1 && raw.watermarkOpacity <= 1 ? raw.watermarkOpacity : 0.8
     };
     if (raw.handles && typeof raw.handles === "object") {
       for (const key of PLATFORM_ORDER) {
@@ -278,7 +296,10 @@
       font: state.font,
       bold: state.bold,
       align: state.align,
-      texture: state.texture
+      texture: state.texture,
+      watermarkPos: state.watermarkPos,
+      watermarkSize: state.watermarkSize,
+      watermarkOpacity: state.watermarkOpacity
     };
   }
 
@@ -307,6 +328,23 @@
     }
   } catch (err) {
     shelf = [];
+  }
+
+  // Restore the saved watermark image, when there is one.
+  try {
+    const savedMark = JSON.parse(localStorage.getItem(WATERMARK_KEY) || "null");
+    if (savedMark && typeof savedMark.data === "string" && savedMark.data.indexOf("data:image/") === 0) {
+      const img = new Image();
+      img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        watermark = img;
+        watermarkName = typeof savedMark.name === "string" && savedMark.name ? savedMark.name : "Watermark";
+        refresh();
+      };
+      img.src = savedMark.data;
+    }
+  } catch (err) {
+    // Storage can be off. The tool still works without it.
   }
 
   // Picture control. It shows in the editor below the footer field. The
@@ -351,6 +389,103 @@
   pictureControl.append(pictureHead, pictureRow, pictureInput, pictureHint);
   const keepRow = keepBtn.closest(".look-row");
   if (keepRow) keepRow.before(pictureControl);
+
+  // Watermark control. A small mark that draws on top of the post in the
+  // corner you pick, inside the 4:5 safe zone, so it shows in the story and the
+  // feed post. It stays on this device and is saved for next time.
+  const watermarkControl = document.createElement("div");
+  watermarkControl.className = "control focus-visible-outline-3 focus-visible-outline-offset-1 grid gap-6px min-w-0";
+  const watermarkHead = document.createElement("div");
+  watermarkHead.className = "control-head focus-visible-outline-3 focus-visible-outline-offset-1 flex items-baseline gap-8px";
+  const watermarkLabel = document.createElement("span");
+  watermarkLabel.className = "control-label focus-visible-outline-3 focus-visible-outline-offset-1 text-13px weight-650-9 tracking-0-01em-2";
+  watermarkLabel.id = "watermarkLabel";
+  watermarkLabel.textContent = "Watermark";
+  const watermarkNameEl = document.createElement("span");
+  watermarkNameEl.className = "control-note focus-visible-outline-3 focus-visible-outline-offset-1 color-muted-12 text-12px";
+  watermarkNameEl.id = "watermarkName";
+  watermarkNameEl.textContent = "None";
+  watermarkHead.append(watermarkLabel, watermarkNameEl);
+  const watermarkRow = document.createElement("div");
+  watermarkRow.className = "look-row";
+  const chooseWatermarkBtn = document.createElement("button");
+  chooseWatermarkBtn.type = "button";
+  chooseWatermarkBtn.className = "ghost-btn";
+  chooseWatermarkBtn.id = "chooseWatermark";
+  chooseWatermarkBtn.textContent = "Add watermark";
+  chooseWatermarkBtn.setAttribute("aria-describedby", "watermarkHint");
+  const removeWatermarkBtn = document.createElement("button");
+  removeWatermarkBtn.type = "button";
+  removeWatermarkBtn.className = "ghost-btn";
+  removeWatermarkBtn.id = "removeWatermark";
+  removeWatermarkBtn.textContent = "Remove watermark";
+  removeWatermarkBtn.disabled = true;
+  watermarkRow.append(chooseWatermarkBtn, removeWatermarkBtn);
+  const watermarkInput = document.createElement("input");
+  watermarkInput.type = "file";
+  watermarkInput.id = "watermarkInput";
+  watermarkInput.accept = "image/*";
+  watermarkInput.hidden = true;
+
+  const WATERMARK_SEG_GROUP = "segmented focus-visible-outline-3 focus-visible-outline-offset-1 inline-flex flex-wrap gap-3 w-fit-content p-3px border-1 rounded-11px bg-surface-2-2";
+  const WATERMARK_SEG_BTN = "seg font-inherit color-inherit tap-transparent focus-visible-outline-3 focus-visible-outline-offset-1 min-h-44px p-0-12px border-0 rounded-8px bg-clear color-muted-12 text-13px weight-650-9 leading-close whitespace-nowrap cursor-pointer transition-background-color-0-15s-ease-color-dd6b aria-pressed-true-bg-accent aria-pressed-true-color-accent-ink";
+  function watermarkGroup(labelText, setName, options) {
+    const field = document.createElement("div");
+    field.className = "control focus-visible-outline-3 focus-visible-outline-offset-1 grid gap-6px min-w-0";
+    const label = document.createElement("span");
+    label.className = "control-label focus-visible-outline-3 focus-visible-outline-offset-1 text-13px weight-650-9 tracking-0-01em-2";
+    label.textContent = labelText;
+    const group = document.createElement("div");
+    group.className = WATERMARK_SEG_GROUP;
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", labelText);
+    for (const option of options) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = WATERMARK_SEG_BTN;
+      btn.dataset.set = setName;
+      btn.dataset.value = option[0];
+      btn.textContent = option[1];
+      btn.setAttribute("aria-pressed", "false");
+      group.append(btn);
+    }
+    field.append(label, group);
+    return field;
+  }
+  const watermarkOptions = document.createElement("div");
+  watermarkOptions.className = "field-pair";
+  watermarkOptions.append(
+    watermarkGroup("Corner", "watermarkPos", [["top-left", "Top left"], ["top-right", "Top right"], ["bottom-left", "Bottom left"], ["bottom-right", "Bottom right"]]),
+    watermarkGroup("Size", "watermarkSize", [["small", "Small"], ["medium", "Medium"], ["large", "Large"]])
+  );
+  const watermarkOpacityField = document.createElement("div");
+  watermarkOpacityField.className = "control focus-visible-outline-3 focus-visible-outline-offset-1 grid gap-6px min-w-0";
+  const watermarkOpacityHead = document.createElement("div");
+  watermarkOpacityHead.className = "control-head focus-visible-outline-3 focus-visible-outline-offset-1 flex items-baseline gap-8px";
+  const watermarkOpacityLabel = document.createElement("label");
+  watermarkOpacityLabel.className = "control-label focus-visible-outline-3 focus-visible-outline-offset-1 text-13px weight-650-9 tracking-0-01em-2";
+  watermarkOpacityLabel.htmlFor = "watermarkOpacity";
+  watermarkOpacityLabel.textContent = "Opacity";
+  const watermarkOpacityValue = document.createElement("span");
+  watermarkOpacityValue.className = "control-note focus-visible-outline-3 focus-visible-outline-offset-1 color-muted-12 text-12px";
+  watermarkOpacityValue.id = "watermarkOpacityValue";
+  watermarkOpacityValue.textContent = "80%";
+  watermarkOpacityHead.append(watermarkOpacityLabel, watermarkOpacityValue);
+  const watermarkOpacityInput = document.createElement("input");
+  watermarkOpacityInput.type = "range";
+  watermarkOpacityInput.id = "watermarkOpacity";
+  watermarkOpacityInput.min = "10";
+  watermarkOpacityInput.max = "100";
+  watermarkOpacityInput.step = "5";
+  watermarkOpacityInput.value = "80";
+  watermarkOpacityInput.className = "font-inherit color-inherit focus-visible-outline-3 focus-visible-outline-offset-1 w-full m-0 min-h-44px accent-color-accent";
+  watermarkOpacityField.append(watermarkOpacityHead, watermarkOpacityInput);
+  const watermarkHint = document.createElement("p");
+  watermarkHint.className = "hint focus-visible-outline-3 focus-visible-outline-offset-1 m-0 color-muted-12 text-12px leading-1-4";
+  watermarkHint.id = "watermarkHint";
+  watermarkHint.textContent = "The mark draws on top of the post in the corner you pick, inside the 4:5 safe zone, so it shows in the story and the feed post. It stays on this device and is saved for next time.";
+  watermarkControl.append(watermarkHead, watermarkRow, watermarkOptions, watermarkOpacityField, watermarkInput, watermarkHint);
+  if (keepRow) keepRow.before(watermarkControl);
 
   // One optional username field for each platform. It shows for the selected
   // icons when the Different username box is on.
@@ -578,9 +713,9 @@
     return chosen;
   }
 
-  function drawFooter(g, layout, theme, stack) {
+  function drawFooter(g, layout, theme, stack, lift) {
     const count = layout.lines.length;
-    const baseY = SAFE_BOTTOM - PAD_Y - 22;
+    const baseY = SAFE_BOTTOM - PAD_Y - 22 - (lift || 0);
     g.fillStyle = theme.accent;
     g.textBaseline = "middle";
     g.font = fontString(700, layout.size, stack);
@@ -638,6 +773,28 @@
     g.drawImage(img, x, top, w, h);
     g.restore();
     return h;
+  }
+
+  // The size of the watermark box for the picked size, keeping its shape.
+  function watermarkBox(img) {
+    const target = WATERMARK_WIDTHS[state.watermarkSize] || WATERMARK_WIDTHS.medium;
+    const maxH = Math.round(SAFE_H * WATERMARK_MAX_HEIGHT_RATIO);
+    const scale = Math.min(target / img.naturalWidth, maxH / img.naturalHeight);
+    return { w: img.naturalWidth * scale, h: img.naturalHeight * scale };
+  }
+
+  // A watermark draws on top of the post in the corner you pick, inside the
+  // 4:5 safe zone, so it shows in the story and in the feed crop. The guide is
+  // still only on screen, never in the saved PNG.
+  function drawWatermark(g, box) {
+    const left = state.watermarkPos === "top-left" || state.watermarkPos === "bottom-left";
+    const top = state.watermarkPos === "top-left" || state.watermarkPos === "top-right";
+    const x = left ? WM_INSET : STORY_W - WM_INSET - box.w;
+    const y = top ? SAFE_TOP + WM_INSET : SAFE_BOTTOM - WM_INSET - box.h;
+    g.save();
+    g.globalAlpha = state.watermarkOpacity;
+    g.drawImage(watermark, x, y, box.w, box.h);
+    g.restore();
   }
 
   // A backdrop sits behind the words on the exported picture. The guide is
@@ -740,9 +897,14 @@
 
     const footerLayout = hasFooter ? layoutFooter(g, groups, stack) : null;
     const footerSpace = hasFooter ? 92 + (footerLayout.lines.length - 1) * footerLayout.lineStep : 0;
-    const areaTopBase = SAFE_TOP + PAD_Y;
+    const wm = watermark ? watermarkBox(watermark) : null;
+    const wmTop = !!wm && (state.watermarkPos === "top-left" || state.watermarkPos === "top-right");
+    const wmBottom = !!wm && !wmTop;
+    // Keep the words and the footer clear of the watermark band.
+    const wmLift = wm ? wm.h + WM_GAP : 0;
+    const areaTopBase = SAFE_TOP + PAD_Y + (wmTop ? wmLift : 0);
     let areaTop = areaTopBase + (hasKicker ? 74 : 0);
-    const areaBottom = SAFE_BOTTOM - PAD_Y - footerSpace;
+    const areaBottom = SAFE_BOTTOM - PAD_Y - footerSpace - (wmBottom ? wmLift : 0);
 
     if (hasKicker) {
       let kSize = 34;
@@ -825,7 +987,8 @@
       g.globalAlpha = 1;
     }
 
-    if (hasFooter) drawFooter(g, footerLayout, theme, stack);
+    if (hasFooter) drawFooter(g, footerLayout, theme, stack, wmBottom ? wmLift : 0);
+    if (wm) drawWatermark(g, wm);
     g.restore();
   }
 
@@ -867,6 +1030,11 @@
     pictureNameEl.textContent = picture ? pictureName : "None";
     removePictureBtn.disabled = !picture;
     choosePictureBtn.textContent = picture ? "Change picture" : "Add a picture";
+
+    watermarkNameEl.textContent = watermark ? watermarkName : "None";
+    removeWatermarkBtn.disabled = !watermark;
+    chooseWatermarkBtn.textContent = watermark ? "Change watermark" : "Add watermark";
+    watermarkOpacityValue.textContent = Math.round(state.watermarkOpacity * 100) + "%";
 
     const selected = activePlatforms();
     handleToggle.checked = state.useHandles;
@@ -919,6 +1087,7 @@
     kickerInput.value = state.kicker;
     highlightInput.value = state.highlight;
     footerInput.value = state.footer;
+    watermarkOpacityInput.value = String(Math.round(state.watermarkOpacity * 100));
     for (const key of PLATFORM_ORDER) handleInputs[key].input.value = state.handles[key] || "";
   }
 
@@ -933,6 +1102,9 @@
     state.bold = look.bold;
     state.align = look.align;
     state.texture = look.texture;
+    if (WATERMARK_POSITIONS.includes(look.watermarkPos)) state.watermarkPos = look.watermarkPos;
+    if (WATERMARK_WIDTHS[look.watermarkSize]) state.watermarkSize = look.watermarkSize;
+    if (typeof look.watermarkOpacity === "number" && look.watermarkOpacity >= 0.1 && look.watermarkOpacity <= 1) state.watermarkOpacity = look.watermarkOpacity;
     syncInputs();
   }
 
@@ -1080,6 +1252,16 @@
   function clearPicture() {
     picture = null;
     pictureName = "";
+  }
+
+  function clearWatermark() {
+    watermark = null;
+    watermarkName = "";
+    try {
+      localStorage.removeItem(WATERMARK_KEY);
+    } catch (err) {
+      // Storage can be off. The watermark is cleared for this visit.
+    }
   }
 
   function applyTemplate(key) {
@@ -1249,6 +1431,66 @@
     };
     reader.onerror = () => {
       statusEl.textContent = "Could not read that picture file.";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  chooseWatermarkBtn.addEventListener("click", () => watermarkInput.click());
+
+  removeWatermarkBtn.addEventListener("click", () => {
+    if (!watermark) return;
+    clearWatermark();
+    refresh();
+    statusEl.textContent = "Watermark removed.";
+  });
+
+  watermarkOpacityInput.addEventListener("input", () => {
+    const value = Number(watermarkOpacityInput.value);
+    state.watermarkOpacity = Math.min(1, Math.max(0.1, (isFinite(value) ? value : 80) / 100));
+    refresh();
+  });
+
+  watermarkInput.addEventListener("change", () => {
+    const file = watermarkInput.files && watermarkInput.files[0];
+    watermarkInput.value = "";
+    if (!file) return;
+    if (!/^image\//.test(file.type)) {
+      statusEl.textContent = "Pick an image file, such as a PNG with a clear background.";
+      return;
+    }
+    if (file.size > WATERMARK_MAX_BYTES) {
+      statusEl.textContent = "That watermark is over 5 MB. Pick a smaller one.";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const data = String(reader.result);
+      const img = new Image();
+      img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) {
+          statusEl.textContent = "Could not read that watermark. Pick another image file.";
+          return;
+        }
+        watermark = img;
+        watermarkName = file.name || "Watermark";
+        let kept = true;
+        try {
+          localStorage.setItem(WATERMARK_KEY, JSON.stringify({ name: watermarkName, data: data }));
+        } catch (err) {
+          kept = false;
+        }
+        refresh();
+        statusEl.textContent = kept
+          ? "Watermark added. It shows on your post and stays on this device."
+          : "Watermark added for this visit. It is too large to keep for next time.";
+      };
+      img.onerror = () => {
+        statusEl.textContent = "Could not read that watermark. Pick another image file.";
+      };
+      img.src = data;
+    };
+    reader.onerror = () => {
+      statusEl.textContent = "Could not read that watermark file.";
     };
     reader.readAsDataURL(file);
   });

@@ -4,6 +4,11 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-24
 
+### 23:55 ET
+
+- Add a Watermark control to the editor: Add watermark opens the file picker, and Change watermark or Remove watermark replaces or clears it. An image file up to 5 MB draws on top of the post in the corner you pick (Top left, Top right, Bottom left or Bottom right), inside the 4:5 safe zone, so it shows in the story and the feed post. The size is Small, Medium or Large, and Opacity runs from 10% to 100%. The words, the small label and the footer move clear of the watermark.
+- The mark is never uploaded. It stays in this browser in `localStorage` under `storyline-watermark-v1`, and the corner, size and opacity stay in the draft and My look. Bump the cache to `storyline-v12` and update the README.
+
 ### 20:56 ET
 
 - Restore the feed post to 4:5 portrait. Instagram's new post screen uses a 4:5 crop frame; a 3:4 or 4:3 image shows bars and the crop control. The feed safe zone is 1080 × 1350 again, centered in the 9:16 story, so the top and bottom 285 px show only in a story. The Feed 4:5 preview crops the stage to the same band, the feed PNG is 1080 × 1350 and its file name uses `4x5`. Update the guide, preview notes, labels, manifest and README. Load the shared stylesheet as `kernel.css?v=9` and bump the cache to `storyline-v11`.
