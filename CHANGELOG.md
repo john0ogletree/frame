@@ -4,10 +4,9 @@ Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-25
 
-### 20:58 ET
+### 21:03 ET
 
-- Make Storyline a single-file page: `index.html` now holds the shared stylesheet (`kernel.css?v=9`), the shared page helpers (`site.js?v=1`) and the Storyline script inline. The CSP allows the three inline scripts by hash, and the banner reset script that the service worker added is now inline too. Remove `storyline.js`, `sw.js`, `manifest.webmanifest`, `404.html`, `README.md` and the GitHub workflow; keep `CNAME` and `CHANGELOG.md`.
-- No service worker means no offline opening, no saved cache and no installable app; no manifest means no home screen app. No `404.html` means the default GitHub 404 page. The changelog check in the workflow and the push signal to the updates repo stop; the scheduled updates sync still reads `CHANGELOG.md`.
+- Undo the single-file layout and restore the Storyline files: `index.html` links the shared stylesheet (`kernel.css?v=9`) and the shared helpers again and loads `storyline.js`; `sw.js`, `manifest.webmanifest`, `404.html`, `README.md` and the GitHub workflow are back. The service worker is registered again, so offline opening, the home-screen app and the custom 404 page work again. Bump the cache to `storyline-v14` and update the README.
 
 ### 20:48 ET
 
