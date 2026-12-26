@@ -2,6 +2,12 @@
 
 Notable changes to frame.jao.life. Dates and times are Eastern Time (Augusta, Georgia), newest first.
 
+## 2026-12-25
+
+### 20:48 ET
+
+- Draw the watermark as a background overlay: it draws after the backdrop and behind the picture, the words, the small label and the footer, so the words stay on top and no longer move clear of the mark. Update the Watermark hint and the README. Bump the cache to `storyline-v13`.
+
 ## 2026-12-24
 
 ### 23:55 ET

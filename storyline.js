@@ -40,7 +40,6 @@
   const WATERMARK_POSITIONS = ["top-left", "top-right", "bottom-left", "bottom-right"];
   const WATERMARK_WIDTHS = { small: 120, medium: 180, large: 260 };
   const WATERMARK_MAX_HEIGHT_RATIO = 0.2;
-  const WM_GAP = 24;
   const WM_INSET = 48;
 
   const THEMES = {
@@ -390,9 +389,10 @@
   const keepRow = keepBtn.closest(".look-row");
   if (keepRow) keepRow.before(pictureControl);
 
-  // Watermark control. A small mark that draws on top of the post in the
-  // corner you pick, inside the 4:5 safe zone, so it shows in the story and the
-  // feed post. It stays on this device and is saved for next time.
+  // Watermark control. A small mark that draws on the background, behind the
+  // words and picture, in the corner you pick. It sits inside the 4:5 safe
+  // zone, so it shows in the story and the feed post. It stays on this device
+  // and is saved for next time.
   const watermarkControl = document.createElement("div");
   watermarkControl.className = "control focus-visible-outline-3 focus-visible-outline-offset-1 grid gap-6px min-w-0";
   const watermarkHead = document.createElement("div");
@@ -483,7 +483,7 @@
   const watermarkHint = document.createElement("p");
   watermarkHint.className = "hint focus-visible-outline-3 focus-visible-outline-offset-1 m-0 color-muted-12 text-12px leading-1-4";
   watermarkHint.id = "watermarkHint";
-  watermarkHint.textContent = "The mark draws on top of the post in the corner you pick, inside the 4:5 safe zone, so it shows in the story and the feed post. It stays on this device and is saved for next time.";
+watermarkHint.textContent = "The mark draws on the background, behind the words, in the corner you pick. It sits inside the 4:5 safe zone, so it shows in the story and the feed post. It stays on this device and is saved for next time.";
   watermarkControl.append(watermarkHead, watermarkRow, watermarkOptions, watermarkOpacityField, watermarkInput, watermarkHint);
   if (keepRow) keepRow.before(watermarkControl);
 
@@ -713,9 +713,9 @@
     return chosen;
   }
 
-  function drawFooter(g, layout, theme, stack, lift) {
+  function drawFooter(g, layout, theme, stack) {
     const count = layout.lines.length;
-    const baseY = SAFE_BOTTOM - PAD_Y - 22 - (lift || 0);
+    const baseY = SAFE_BOTTOM - PAD_Y - 22;
     g.fillStyle = theme.accent;
     g.textBaseline = "middle";
     g.font = fontString(700, layout.size, stack);
@@ -783,9 +783,10 @@
     return { w: img.naturalWidth * scale, h: img.naturalHeight * scale };
   }
 
-  // A watermark draws on top of the post in the corner you pick, inside the
-  // 4:5 safe zone, so it shows in the story and in the feed crop. The guide is
-  // still only on screen, never in the saved PNG.
+  // A watermark draws on the background, behind the words and picture, in the
+  // corner you pick. It sits inside the 4:5 safe zone, so it shows in the story
+  // and in the feed crop. The guide is still only on screen, never in the
+  // saved PNG.
   function drawWatermark(g, box) {
     const left = state.watermarkPos === "top-left" || state.watermarkPos === "bottom-left";
     const top = state.watermarkPos === "top-left" || state.watermarkPos === "top-right";
@@ -895,16 +896,15 @@
     g.fillRect(0, 0, STORY_W, STORY_H);
     drawBackdrop(g, theme);
 
+    // The watermark is a background overlay: it draws after the backdrop and
+    // before the picture, words and footer, so the words stay on top.
+    if (watermark) drawWatermark(g, watermarkBox(watermark));
+
     const footerLayout = hasFooter ? layoutFooter(g, groups, stack) : null;
     const footerSpace = hasFooter ? 92 + (footerLayout.lines.length - 1) * footerLayout.lineStep : 0;
-    const wm = watermark ? watermarkBox(watermark) : null;
-    const wmTop = !!wm && (state.watermarkPos === "top-left" || state.watermarkPos === "top-right");
-    const wmBottom = !!wm && !wmTop;
-    // Keep the words and the footer clear of the watermark band.
-    const wmLift = wm ? wm.h + WM_GAP : 0;
-    const areaTopBase = SAFE_TOP + PAD_Y + (wmTop ? wmLift : 0);
+    const areaTopBase = SAFE_TOP + PAD_Y;
     let areaTop = areaTopBase + (hasKicker ? 74 : 0);
-    const areaBottom = SAFE_BOTTOM - PAD_Y - footerSpace - (wmBottom ? wmLift : 0);
+    const areaBottom = SAFE_BOTTOM - PAD_Y - footerSpace;
 
     if (hasKicker) {
       let kSize = 34;
@@ -987,8 +987,7 @@
       g.globalAlpha = 1;
     }
 
-    if (hasFooter) drawFooter(g, footerLayout, theme, stack, wmBottom ? wmLift : 0);
-    if (wm) drawWatermark(g, wm);
+    if (hasFooter) drawFooter(g, footerLayout, theme, stack);
     g.restore();
   }
 
